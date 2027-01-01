@@ -2,6 +2,10 @@
 
 [Polski](README_PL.md) · **English**
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/mehitabe)
+
+If you enjoy X2D Enhanced Dashboard, you can support its continued development with a coffee. Thank you! ♡
+
 An independent visual Lovelace card for Home Assistant, designed for the Bambu Lab X2D. It combines an original printer illustration, an LCD-inspired progress display, chamber light and optional plug controls, temperature readouts and an optional translucent print-energy panel.
 
 **Version 0.2.0 – preview.** Install through HACS as a custom Dashboard repository, or manually. Not yet listed in the default HACS catalog. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
