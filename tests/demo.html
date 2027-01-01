@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X2D enhanced dashboard preview</title>
+<style>body{margin:0;min-height:100vh;background:#101316;display:grid;place-items:center;padding:24px;color:#ddd;font:14px Arial,sans-serif}main{width:min(560px,100%)}h1{font-size:15px;font-weight:400;margin:0 0 12px;color:#aab8bc}x2d-enhanced-card{display:block}footer{margin-top:12px;color:#aab8bc;font-size:12px}</style>
+<main><h1>Podgląd testowy · dane demonstracyjne</h1><x2d-enhanced-card></x2d-enhanced-card><footer>Oryginalna wizualizacja · niezależna karta Lovelace</footer></main>
+<script type="module">
+const paths = {
+ 'mdi:power':'M12 2v10 M7 5a8 8 0 1 0 10 0',
+ 'mdi:lightbulb-outline':'M9 18h6 M9 21h6 M8 15a7 7 0 1 1 8 0l-1 2H9z',
+ 'mdi:lightning-bolt':'M13 2 4 14h7l-1 8 10-13h-7z',
+ 'mdi:printer-3d-nozzle-heat':'M5 4h14v8l-4 4-2 4h-2l-2-4-4-4z',
+ 'mdi:thermometer':'M10 4a2 2 0 0 1 4 0v9a5 5 0 1 1-4 0z',
+ 'mdi:fan':'M12 12a2 2 0 1 0 0.1 0 M12 10C4 0 1 9 10 12 M14 12C24 5 24 16 14 14 M12 14C8 24 0 18 10 13',
+ 'mdi:heating-coil':'M3 16c3-10 5 10 9 0s6 10 9 0',
+ 'mdi:cash':'M2 5h20v14H2z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+ 'mdi:chart-line':'M3 3v18h18 M5 16l5-6 4 3 7-8',
+ 'mdi:wallet-outline':'M3 6h18v14H3z M16 11h5v5h-5z',
+ 'mdi:pencil-outline':'M4 20l5-1 11-11-4-4L5 15z M14 6l4 4'
+};
+customElements.define('ha-card',class extends HTMLElement{});
+customElements.define('ha-icon',class extends HTMLElement{connectedCallback(){const size=getComputedStyle(this).getPropertyValue('--mdc-icon-size')||'24px';this.style.display='inline-flex';this.style.width=size;this.style.height=size;this.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(paths[this.getAttribute('icon')]||paths['mdi:thermometer'])+'"/></svg>';}});
+await import('../x2d-enhanced-card.js');
+const card=document.querySelector('x2d-enhanced-card');
+const values={progress:['83','%'],remaining:['74','min'],end_time:['2027-01-01T14:26:00+01:00'],status:['printing'],nozzle:['245','°C'],nozzle2:['230','°C'],bed:['70','°C'],chamber:['38','°C'],light:['on'],power_switch:['on'],power:['186','W'],current_cost:['0.42','PLN'],current_energy:['0.396','kWh'],last_cost:['0.87','PLN'],last_energy:['0.821','kWh'],price:['1.06','PLN/kWh'],measurement:['on']};
+const entities=Object.fromEntries(Object.keys(values).map(k=>[k,(k==='power_switch'?'switch':k==='light'?'light':'sensor')+'.example_'+k]));
+const states=Object.fromEntries(Object.entries(values).map(([k,[state,unit]])=>[entities[k],{state,attributes:{unit_of_measurement:unit}}]));
+window.mock={language:'pl',states,callService:(domain,service,data)=>{window.lastService={domain,service,data}}};
+card.hass=window.mock;card.setConfig({entities,language:'pl',name:'X2D',currency:'PLN'});
+card.addEventListener('hass-more-info',e=>window.lastInfo=e.detail.entityId);
+window.card=card;
+</script>
+</html>

@@ -1,0 +1,70 @@
+# Optional Home Assistant package for one printer.
+# Enable packages in configuration.yaml if not already enabled.
+# IMPORTANT: replace sensor.example_total_energy with your cumulative kWh sensor.
+# Change the currency and initial price for your household.
+input_boolean:
+  x2d_pomiar:
+    name: X2D Measurement active
+input_number:
+  x2d_energy_start:
+    name: X2D Start energy
+    min: 0
+    max: 1000000
+    step: 0.001
+    unit_of_measurement: kWh
+    mode: box
+  x2d_last_energy:
+    name: X2D Last print energy
+    min: 0
+    max: 10000
+    step: 0.001
+    unit_of_measurement: kWh
+    mode: box
+  x2d_last_cost:
+    name: X2D Last print cost
+    min: 0
+    max: 100000
+    step: 0.01
+    unit_of_measurement: PLN
+    mode: box
+  x2d_energy_price:
+    name: X2D Energy price
+    min: 0
+    max: 100
+    step: 0.01
+    unit_of_measurement: PLN/kWh
+    mode: box
+template:
+  - sensor:
+      - name: X2D Current print energy
+        unique_id: x2d_enhanced_current_print_energy
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        availability: >
+          {{ is_state('input_boolean.x2d_pomiar', 'off') or
+             (is_state('input_boolean.x2d_pomiar', 'on')
+              and is_number(states('sensor.example_total_energy'))
+              and state_attr('sensor.example_total_energy', 'unit_of_measurement') == 'kWh'
+              and is_number(states('input_number.x2d_energy_start'))
+              and states('sensor.example_total_energy') | float(0)
+                  >= states('input_number.x2d_energy_start') | float(0)) }}
+        state: >
+          {% if is_state('input_boolean.x2d_pomiar', 'on') %}
+            {{ (states('sensor.example_total_energy') | float(0)
+                - states('input_number.x2d_energy_start') | float(0)) | round(3) }}
+          {% else %} 0 {% endif %}
+      - name: X2D Current print cost
+        unique_id: x2d_enhanced_current_print_cost
+        unit_of_measurement: PLN
+        device_class: monetary
+        availability: >
+          {{ is_state('input_boolean.x2d_pomiar', 'off') or
+             (is_state('input_boolean.x2d_pomiar', 'on')
+              and is_number(states('sensor.x2d_current_print_energy'))
+              and is_number(states('input_number.x2d_energy_price'))) }}
+        state: >
+          {% if is_state('input_boolean.x2d_pomiar', 'on') %}
+            {{ (states('sensor.x2d_current_print_energy') | float(0)
+                * states('input_number.x2d_energy_price') | float(0)) | round(2) }}
+          {% else %} 0 {% endif %}

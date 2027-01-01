@@ -1,0 +1,13 @@
+type: custom:x2d-enhanced-card
+name: X2D
+language: auto
+show_costs: false
+entities:
+  progress: sensor.example_print_progress
+  remaining: sensor.example_remaining_time
+  end_time: sensor.example_end_time
+  status: sensor.example_current_stage
+  nozzle: sensor.example_nozzle_temperature
+  bed: sensor.example_bed_temperature
+  chamber: sensor.example_chamber_temperature
+  light: light.example_chamber

@@ -1,0 +1,164 @@
+blueprint:
+  name: X2D Enhanced - electricity cost per print
+  description: >
+    Measures the difference of a cumulative kWh meter between known preparation/printing
+    stages and idle. Pauses retain the measurement. Idle must persist for 10 seconds;
+    a one-minute retry handles a temporarily unavailable meter. Manual heating,
+    canceled jobs and some calibration procedures may also be counted.
+  domain: automation
+  input:
+    stage:
+      name: Printer current stage (raw enum)
+      description: Choose the stage entity with values such as idle, heatbed_preheating, printing.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    energy:
+      name: Cumulative energy meter (kWh)
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    job_name:
+      name: Print job name
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+    measuring:
+      name: Measurement toggle
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+    baseline:
+      name: Starting energy helper
+      selector:
+        entity:
+          filter:
+            - domain: input_number
+    rate:
+      name: Price per kWh helper
+      selector:
+        entity:
+          filter:
+            - domain: input_number
+    last_energy:
+      name: Last print energy helper
+      selector:
+        entity:
+          filter:
+            - domain: input_number
+    last_cost:
+      name: Last print cost helper
+      selector:
+        entity:
+          filter:
+            - domain: input_number
+variables:
+  stage_id: !input stage
+  energy_id: !input energy
+  job_id: !input job_name
+  baseline_id: !input baseline
+  rate_id: !input rate
+  measuring_id: !input measuring
+triggers:
+  - trigger: state
+    entity_id: !input stage
+    to: null
+    id: stage_changed
+  - trigger: state
+    entity_id: !input stage
+    to: idle
+    for: "00:00:10"
+    id: idle
+  - trigger: time_pattern
+    minutes: "/1"
+    id: retry
+conditions: []
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: stage_changed
+          - condition: template
+            value_template: >
+              {{ trigger.to_state is not none and trigger.to_state.state in [
+                'heatbed_preheating', 'heating_hotend', 'heating_chamber',
+                'thermal_preconditioning', 'waiting_for_heatbed_temperature',
+                'preparing_hotend', 'printing', 'preparing_ams',
+                'pre_extrusion_before_printing', 'print_calibration_lines'
+              ] }}
+          - condition: state
+            entity_id: !input measuring
+            state: "off"
+          - condition: template
+            value_template: >
+              {{ is_number(states(energy_id))
+                 and state_attr(energy_id, 'unit_of_measurement') == 'kWh'
+                 and states(energy_id) | float(0) >= 0 }}
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: !input baseline
+            data:
+              value: "{{ states(energy_id) | float }}"
+          - action: input_boolean.turn_on
+            target:
+              entity_id: !input measuring
+      - conditions:
+          - condition: trigger
+            id: [idle, retry]
+          - condition: state
+            entity_id: !input measuring
+            state: "on"
+          - condition: state
+            entity_id: !input stage
+            state: idle
+            for: "00:00:10"
+          - condition: template
+            value_template: >
+              {{ is_number(states(energy_id))
+                 and state_attr(energy_id, 'unit_of_measurement') == 'kWh'
+                 and is_number(states(baseline_id))
+                 and is_number(states(rate_id)) }}
+        sequence:
+          - variables:
+              start: "{{ states(baseline_id) | float }}"
+              finish: "{{ states(energy_id) | float }}"
+              price: "{{ states(rate_id) | float }}"
+          - choose:
+              - conditions: "{{ finish >= start and price >= 0 }}"
+                sequence:
+                  - variables:
+                      used: "{{ finish - start }}"
+                      cost: "{{ (finish - start) * price }}"
+                  - action: input_number.set_value
+                    target:
+                      entity_id: !input last_energy
+                    data:
+                      value: "{{ used | round(3) }}"
+                  - action: input_number.set_value
+                    target:
+                      entity_id: !input last_cost
+                    data:
+                      value: "{{ cost | round(2) }}"
+                  - action: logbook.log
+                    data:
+                      name: X2D print energy
+                      message: >
+                        {{ states(job_id) }} — {{ used | round(3) }} kWh —
+                        {{ cost | round(2) }} ({{ state_attr(rate_id, 'unit_of_measurement') or 'currency/kWh' }})
+                      entity_id: !input stage
+            default:
+              - action: logbook.log
+                data:
+                  name: X2D print energy
+                  message: Invalid counter or price; result not saved.
+                  entity_id: !input stage
+          - action: input_boolean.turn_off
+            target:
+              entity_id: !input measuring
+mode: queued
+max: 10
