@@ -8,13 +8,15 @@ globalThis.HTMLElement=class {
  attachShadow(){const nodes=new Map();const get=k=>{if(!nodes.has(k))nodes.set(k,node());return nodes.get(k)};this.shadowRoot={innerHTML:'',getElementById:get,querySelectorAll:s=>s.startsWith('[data-val=')?[get(s)]:[],querySelector:get};}
  dispatchEvent(e){this.lastEvent=e;}
 };
-await import('../x2d-enhanced-card.js');
+const bundle = process.argv.includes('--bundle');
+await import(bundle ? '../dist/bambu-x2d-enhanced-dashboard.js' : '../x2d-enhanced-card.js');
 const Card=registry.get('x2d-enhanced-card');
 assert(Card);
 const card=new Card();
 const entities={progress:'sensor.progress',remaining:'sensor.remaining',end_time:'sensor.end',status:'sensor.stage',current_cost:'sensor.cost',measurement:'input_boolean.measure',power_switch:'switch.plug',light:'light.chamber'};
 let calls=[];
 card.setConfig({entities,language:'auto',currency:'PLN'});
+if (bundle) assert(card.shadowRoot.innerHTML.includes('src="data:image/webp;base64,'), 'Bundle must include artwork');
 card.hass={language:'pl',states:{'sensor.progress':{state:'83'},'sensor.remaining':{state:'74',attributes:{unit_of_measurement:'min'}},'sensor.end':{state:'2027-01-01T14:26:00+01:00'},'sensor.stage':{state:'printing'},'sensor.cost':{state:'0.42'},'switch.plug':{state:'on'},'light.chamber':{state:'on'},'input_boolean.measure':{state:'on'}},callService:(...a)=>calls.push(a)};
 const get=k=>card.shadowRoot.querySelector('[data-val="'+k+'"]').textContent;
 assert.equal(card._renderedLang,'pl');

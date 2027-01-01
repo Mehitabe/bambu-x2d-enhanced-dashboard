@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (preview)
+- HACS custom Dashboard repository support.
+- Self-contained distribution with bundled artwork and installation instructions.
+
 ## 0.1.1 (preview)
 - Independent Lovelace card with original X2D artwork.
 - Polish and English labels, entity-driven controls and an optional translucent cost panel.

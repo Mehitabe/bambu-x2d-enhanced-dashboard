@@ -4,7 +4,7 @@
 
 An independent visual Lovelace card for Home Assistant, designed for the Bambu Lab X2D. It combines an original printer illustration, an LCD-inspired progress display, chamber light and optional plug controls, temperature readouts and an optional translucent print-energy panel.
 
-**Version 0.1.1 – preview.** Manual installation; not a HACS release. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
+**Version 0.1.2 – preview.** Install through HACS as a custom Dashboard repository, or manually. Not yet listed in the default HACS catalog. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
 
 ## Dashboard in Home Assistant
 
@@ -31,10 +31,20 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 - The smart plug is optional if you only want the printer-status card. Use `show_costs: false` for that setup. Add the plug's `switch.*` entity only if you want to control mains power from the card.
 - The cost blueprint/package uses additional HA helpers and two template sensors, described below. No separate custom frontend dependencies are required.
 
-## Installation
+## Installation through HACS (recommended)
+
+1. Open HACS in Home Assistant and select **⋮ → Custom repositories**.
+2. Enter `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`, select **Dashboard** (Frontend / Plugin in older HACS versions), then add the repository.
+3. Open **X2D Enhanced Dashboard** in HACS and download the available version from the default branch (`main`). Reload the browser after the download.
+4. HACS normally registers the resource automatically in storage-mode dashboards. If it is missing, add `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` as a JavaScript module under **Settings → Dashboards → Resources** (or your YAML-mode resource configuration). Do not register the manual version at the same time.
+5. Add a manual dashboard card and paste [the basic YAML](examples/card-minimal.yaml) or [the full YAML](examples/card.yaml). Replace the example entity IDs with your own.
+
+The HACS distribution includes the printer illustration inside the JavaScript bundle, so no additional artwork download is needed. HACS installs the frontend card only; the optional cost package and blueprint are configured separately, or you can reuse your existing helpers and automation.
+
+### Manual installation (alternative)
 
 1. Download the project files. Under Home Assistant's configuration directory, create `www/x2d-enhanced/`. Copy `x2d-enhanced-card.js` and the complete `assets/` directory into it (keep the relative path).
-2. In HA, go to **Settings → Dashboards → Resources** (advanced mode may be necessary). Add a resource with URL `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.1`, type **JavaScript module**. Refresh the browser.
+2. In HA, go to **Settings → Dashboards → Resources** (advanced mode may be necessary). Add a resource with URL `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.2`, type **JavaScript module**. Refresh the browser.
 3. Edit your dashboard, add a manual card and paste [examples/card-minimal.yaml](examples/card-minimal.yaml) for basic monitoring, or [examples/card.yaml](examples/card.yaml) for the full energy panel. Replace every `sensor.example_...`, `light.example_...`, and `switch.example_...` with your own entity IDs from Developer Tools → States. Delete optional lines for absent capabilities.
 4. Save the card. Start with a card occupying one full dashboard section width. For mobile, a narrow section may make labels smaller. The card does not change your existing printer dashboard.
 
@@ -123,6 +133,8 @@ Connect the printer to the dedicated metering smart plug described in Requiremen
 - Preview status: requires testing against real Home Assistant and the X2D integration. The YAML is parsed and JS syntax checked locally; a live HA test is not a claim of this release.
 
 ## Development
+
+After editing the card or artwork, run `node scripts/build.mjs` to regenerate the HACS bundle. Run `node tests/unit.mjs` and `node tests/unit.mjs --bundle` to test both versions.
 
 Serve the repository with `python3 -m http.server 8765` and open `http://localhost:8765/tests/demo.html` for the dummy-data preview. For optional browser smoke tests, install Playwright and its Chromium browser, then execute `node tests/smoke.cjs` while the server is running. The demonstration does not access a real printer.
 

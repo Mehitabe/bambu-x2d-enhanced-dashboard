@@ -4,7 +4,7 @@
 
 Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bambu Lab X2D. Łączy autorską wizualizację drukarki, ekranik LCD z postępem, sterowanie lampką i opcjonalnie gniazdkiem, temperatury oraz półprzezroczysty panel kosztów energii.
 
-**Wersja 0.1.1 – testowa.** Instalacja ręczna, jeszcze nie przez HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
+**Wersja 0.1.2 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
 
 ## Wygląd na dashboardzie Home Assistanta
 
@@ -29,10 +29,20 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 - Gniazdko nie jest wymagane, jeśli chcesz korzystać tylko z podglądu drukarki. Ustaw wtedy `show_costs: false`. Przełącznik `switch.*` gniazdka dodaj wyłącznie wtedy, gdy chcesz sterować zasilaniem z karty.
 - Do pomiaru kosztów potrzebne są dodatkowe pomocniki i dwa sensory szablonowe z dołączonego pakietu. Nie trzeba instalować dodatkowych kart frontendowych.
 
-## Instalacja karty
+## Instalacja przez HACS (zalecana)
+
+1. Otwórz HACS w Home Assistancie i wybierz **⋮ → Niestandardowe repozytoria**.
+2. Wklej adres `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`. Wybierz kategorię **Dashboard** (Pulpit / Frontend w starszych wersjach HACS) i dodaj repozytorium.
+3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz dostępną wersję z gałęzi domyślnej (`main`). Po pobraniu odśwież przeglądarkę.
+4. HACS zwykle dodaje zasób automatycznie w dashboardach zarządzanych z interfejsu. Jeżeli nie widzisz zasobu, dodaj `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` jako moduł JavaScript w **Ustawienia → Panele → Zasoby** (lub w konfiguracji zasobów, jeżeli używasz trybu YAML). Nie rejestruj jednocześnie wersji ręcznej.
+5. Dodaj kartę ręczną do dashboardu i wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Podmień identyfikatory encji na własne.
+
+Grafika drukarki jest wbudowana w plik JavaScript instalowany przez HACS — nie trzeba kopiować osobnych obrazów. HACS instaluje samą kartę, a opcjonalny pakiet kosztów i blueprint konfigurujesz osobno. Można wykorzystać już istniejące pomocniki i automatyzację.
+
+### Instalacja ręczna (alternatywa)
 
 1. Pobierz pliki projektu i utwórz katalog `www/x2d-enhanced/` w katalogu konfiguracji HA. Skopiuj do niego `x2d-enhanced-card.js` oraz cały folder `assets/`.
-2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.1` jako **moduł JavaScript**. Odśwież przeglądarkę.
+2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.2` jako **moduł JavaScript**. Odśwież przeglądarkę.
 3. W edycji dashboardu dodaj kartę ręczną. Wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Zamień przykładowe identyfikatory encji na własne (Narzędzia deweloperskie → Stany). Usuń opcjonalne wiersze, jeśli drukarka nie udostępnia danej funkcji.
 4. Zapisz kartę. Na początek użyj pełnej szerokości jednej sekcji dashboardu. Karta nie modyfikuje innych kart.
 
@@ -118,9 +128,11 @@ Jeżeli masz już własne pomocniki i sensory (np. z poprzedniego dashboardu), u
 - Wyłączenie fizycznego gniazdka odcina prąd; karta prosi o potwierdzenie, lecz nie gwarantuje bezpiecznej możliwości wyłączenia. Nie odcinaj zasilania w trakcie druku, chłodzenia ani konserwacji.
 - To niezależna karta, na razie bez odtwarzania AMS, kamery i miniatury modelu. Pozostałe standardowe karty HA można dodać obok.
 - Grafika jest oryginalną ilustracją stworzoną na podstawie zdjęcia drukarki udostępnionego przez autorkę projektu, nie oficjalnym renderem producenta. Nie dołączamy kodu ani grafiki innych kart.
-- Nie sprawdzono jeszcze działania na fizycznej drukarce ani w działającej instancji HA. Wersja 0.1.1 jest do testów.
+- Nie sprawdzono jeszcze działania na fizycznej drukarce ani w działającej instancji HA. Wersja 0.1.2 jest do testów.
 
 ## Rozwój
+Po zmianie kodu lub grafiki uruchom `node scripts/build.mjs`, aby odtworzyć plik instalacyjny HACS. Test wersji źródłowej: `node tests/unit.mjs`, test paczki HACS: `node tests/unit.mjs --bundle`.
+
 Podgląd z przykładowymi danymi: uruchom `python3 -m http.server 8765` i otwórz `http://localhost:8765/tests/demo.html`.
 
 ## Licencja
