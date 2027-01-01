@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (preview)
+- Model preview and optional job name from Home Assistant entities.
+- Multiple fan readouts and animated fan indicators.
+- Compact costs panel and unobstructed print stage, with repositioned controls.
+
 ## 0.1.2 (preview)
 - HACS custom Dashboard repository support.
 - Self-contained distribution with bundled artwork and installation instructions.

@@ -1,16 +1,36 @@
 /* X2D Enhanced Dashboard — independent Home Assistant visualization.
  * SPDX-License-Identifier: MIT
  */
-const ART = new URL('./assets/printer.webp?v=0.1.2', import.meta.url).href;
+const ART = new URL('./assets/printer.webp?v=0.1.3', import.meta.url).href;
 const STRINGS = {
-  en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D'},
-  pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D'}
+  en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D',model:'Model preview',job:'Print job',fan_part:'Part fan',fan_left:'Left fan',fan_right:'Right fan',fan_exhaust:'Exhaust fan',fan_hotend:'Hotend fan'},
+  pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D',model:'Podgląd modelu',job:'Zadanie',fan_part:'Nawiew',fan_left:'Lewy went.',fan_right:'Prawy went.',fan_exhaust:'Wyciąg',fan_hotend:'Hotend'}
 };
 const STATUS_PL={idle:'Bezczynna',printing:'Drukowanie',running:'Drukowanie',prepare:'Przygotowanie',finish:'Zakończono',finished:'Zakończono',failed:'Błąd',pause:'Pauza',paused_user:'Pauza',offline:'Offline',heatbed_preheating:'Nagrzewanie stołu',heating_hotend:'Nagrzewanie dyszy',heating_chamber:'Nagrzewanie komory',waiting_for_heatbed_temperature:'Nagrzewanie stołu',auto_bed_leveling:'Poziomowanie stołu',changing_filament:'Zmiana filamentu',filament_loading:'Ładowanie filamentu',filament_unloading:'Wyładowanie filamentu',homing_toolhead:'Bazowanie głowicy',calibrating_extrusion:'Kalibracja ekstruzji',cleaning_nozzle_tip:'Czyszczenie dyszy',print_calibration_lines:'Linie kalibracyjne',cooling_chamber:'Chłodzenie komory'};
 const invalid = v => v == null || ['unknown','unavailable','none',''].includes(String(v).toLowerCase());
 const numeric = s => invalid(s?.state) || !Number.isFinite(Number(s.state)) ? null : Number(s.state);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nfmt=(v, d, lang)=>v==null?'—':v.toLocaleString(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+const FAN_KEYS=['fan','fan_part','fan_left','fan_right','fan_exhaust','fan_hotend'];
+function fanValue(s) {
+  if(invalid(s?.state)) return null;
+  if(s.state==='off') return 0;
+  if(s.state==='on') {
+    const pct=s.attributes?.percentage;
+    return invalid(pct)||!Number.isFinite(Number(pct)) ? null : Number(pct);
+  }
+  return numeric(s);
+}
+function modelPicture(s) {
+  if(invalid(s?.state)||typeof s.attributes?.entity_picture!=='string') return '';
+  try {
+    const url=new URL(s.attributes.entity_picture,window.location.href);
+    if(url.origin!==window.location.origin||!['http:','https:'].includes(url.protocol)) return '';
+    // HA supplies a signed entity_picture URL. Refresh when the image entity changes.
+    url.searchParams.set('_x2d',s.state);
+    return url.pathname+url.search;
+  } catch { return ''; }
+}
 function duration(s,lang) {
   if (invalid(s?.state)) return '—';
   let v=numeric(s);
@@ -60,8 +80,9 @@ class X2DEnhancedCard extends HTMLElement {
     if(!this.config)return;
     const t=STRINGS[this._lang]; const c=this.config;const e=c.entities;
     const showCosts=c.show_costs!==false&&['power','current_cost','current_energy','last_cost','last_energy','price'].some(k=>e[k]);
+    const partFan=e.fan_part?'fan_part':'fan';
     const button=(key,icon,label,cls='')=>e[key]?`<button class="control ${cls}" data-toggle="${key}" aria-label="${esc(label)}" title="${esc(label)}" type="button"><ha-icon icon="${icon}"></ha-icon></button>`:'';
-    const meter=(key,icon,label,cls='')=>e[key]?`<button data-info="${key}" class="meter ${cls}" type="button" aria-label="${esc(label)}"><ha-icon icon="${icon}"></ha-icon><span><small>${esc(label)}</small><b data-val="${key}">—</b></span></button>`:'';
+    const meter=(key,icon,label,cls='')=>e[key]?`<button data-info="${key}" class="meter ${cls}" type="button" aria-label="${esc(label)}" title="${esc(label)}"><ha-icon icon="${icon}"></ha-icon><span><small>${esc(label)}</small><b data-val="${key}">—</b></span></button>`:'';
     const tile=(key,icon,label,cls='')=>e[key]?`<button type="button" class="tile ${cls}" data-info="${key}"><ha-icon icon="${icon}"></ha-icon><span><small>${esc(label)}</small><b data-val="${key}">—</b></span></button>`:'';
     const bottom=(key,label)=>e[key]?`<button class="line" data-info="${key}" type="button"><span>${esc(label)}</span><b data-val="${key}">—</b>${key==='price'?'<ha-icon icon="mdi:pencil-outline"></ha-icon>':''}</button>`:'';
     this.shadowRoot.innerHTML=`
@@ -84,26 +105,48 @@ class X2DEnhancedCard extends HTMLElement {
       .control{position:absolute;z-index:5;top:13.6%;width:7.7cqw;height:7.7cqw;border-radius:50%;display:grid;place-items:center; color:#b5c3c9;background:#152025b0;box-shadow:inset 0 0 0 1px #ffffff1a; padding:0}
       .control ha-icon{--mdc-icon-size:4.8cqw;display:block}
       .control.on{background:radial-gradient(circle,#ffc34b5b,#f9a5001b 65%,transparent 100%);color:#ffbf41;box-shadow:none}
-      .light{left:48.6%}.power{left:80%;top:14.6%}
-      .meters{position:absolute;top:29%;left:13%;right:13%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4cqw 27cqw;z-index:3}
-      .meter{display:flex;align-items:center;gap:1.5cqw;padding:1.25cqw 1.5cqw;background:#10171dca;border:1px solid #afc1cb30;border-radius:1.9cqw;min-width:0;color:#e8f1f5;box-shadow:0 2px 6px #0004}
-      .meter ha-icon{color:#fbb456;--mdc-icon-size:4.7cqw;flex-shrink:0}
+      .light{left:48.6%;top:3.8%}.power{left:80%;top:3.8%}
+      .meters{position:absolute;inset:0;pointer-events:none;z-index:3}
+      .meter{display:flex;align-items:center;gap:1cqw;padding:.85cqw 1.2cqw;background:#10171dbd;border:1px solid #afc1cb30;border-radius:1.75cqw;color:#e8f1f5;min-width:0;box-shadow:0 2px 6px #0004;pointer-events:auto}
+      .meter ha-icon{color:#fbb456;--mdc-icon-size:3.8cqw;flex-shrink:0}
+      .meter.fan-meter ha-icon{color:#b4d7ff}
+      .meter.fan-meter.spinning ha-icon{animation:fan-spin 1.4s linear infinite}
+      @keyframes fan-spin{to{transform:rotate(360deg)}}
+      @media(prefers-reduced-motion:reduce){.meter.fan-meter.spinning ha-icon{animation:none}}
       .meter span,.tile span{min-width:0;display:block}
-      .meter small,.tile small{display:block;font-size:2.45cqw;color:#c1cbd0;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .meter b{display:block;font-size:3.85cqw;font-variant-numeric:tabular-nums;white-space:nowrap}
-      .stage{position:absolute;top:53.5%;left:10%;right:10%;display:flex;align-items:center;justify-content:center;z-index:3;gap:1.2cqw;}
-      .stage button{max-width:100%;background:#0d161cdb;border-radius:99px;color:#dfedea;font-weight:600;font-size:3cqw;padding:1.4cqw 2.7cqw;border:1px solid #ffffff24;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+      .meter small{display:block;font-size:1.95cqw;color:#c1cbd0;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .meter b{display:block;font-size:3.25cqw;line-height:1.12;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .nozzles{position:absolute;left:25%;right:25%;top:31.3%;display:flex;justify-content:center;gap:1cqw}
+      .nozzles .meter{max-width:49%;min-width:0}
+      .meter.bed{position:absolute;left:50%;top:57.5%;transform:translateX(-50%);z-index:4}
+      .meter.chamber,.meter.fan-meter{position:absolute;width:18.5%}
+      .meter.chamber{right:11%;top:32.7%}
+      .fan-meter.part{right:11%;top:23.7%}
+      .fan-meter.left{left:11%;top:48.8%}
+      .fan-meter.right{right:11%;top:48.8%}
+      .fan-meter.exhaust{right:11%;top:40.7%}
+      .fan-meter.hotend{left:11%;top:24.8%}
+      .model-preview{position:absolute;z-index:2;left:32%;width:36%;top:38.2%;height:19.1%;padding:0;display:flex;justify-content:center;align-items:center}
+      .model-preview[hidden]{display:none}
+      .model-preview img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 4px #0007)}
+      .lower{position:absolute;left:14%;right:14%;bottom:10.1%;z-index:4;display:flex;flex-direction:column;gap:.8cqw}
+      .lower.no-costs{bottom:22%}
+      .stage{display:flex;align-items:center;justify-content:center;gap:1cqw;min-width:0}
+      .stage button{max-width:100%;background:#0d161cdb;border-radius:99px;color:#dfedea;font-weight:600;font-size:2.7cqw;padding:.7cqw 2cqw;border:1px solid #ffffff24;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
       .stage button.live{border-color:#52d7a27a;color:#8ef0c8}
-      .costs{position:absolute;left:14%;right:14%;bottom:11.2%;z-index:4;border:1px solid #b0bec54a;border-radius:2.8cqw;padding:1.7cqw;background:rgba(13,19,24,.70);backdrop-filter:blur(4px);box-shadow:0 5px 16px #0005;color:#e8f1f5}
-      .cost-status{text-align:center;font-size:2.6cqw;line-height:1.15;margin:0 0 1.3cqw;color:#b1bdc5;display:flex;align-items:center;justify-content:center;gap:1cqw}
-      .cost-status::before{content:'';width:1.5cqw;height:1.5cqw;border-radius:50%;background:#87949a}
+      .job{font-size:2.2cqw;text-align:center;color:#e5e9ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1;padding:.2cqw 0;text-shadow:0 1px 3px #000}
+      .job[hidden]{display:none}
+      .costs{border:1px solid #b0bec54a;border-radius:2.4cqw;padding:1.15cqw;background:rgba(13,19,24,.70);backdrop-filter:blur(4px);box-shadow:0 5px 16px #0005;color:#e8f1f5}
+      .cost-status{text-align:center;font-size:2.25cqw;line-height:1.1;margin:0 0 .75cqw;color:#b1bdc5;display:flex;align-items:center;justify-content:center;gap:.75cqw}
+      .cost-status::before{content:'';width:1.2cqw;height:1.2cqw;border-radius:50%;background:#87949a}
       .cost-status.active{color:#68dfb3}.cost-status.active::before{background:#68dfb3;box-shadow:0 0 8px #68dfb3}
-      .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1cqw}
-      .tile{display:flex;align-items:center;gap:1.3cqw;min-width:0;padding:1.45cqw 1.2cqw;background:#d7e6ea13;border:1px solid #ffffff0f;border-radius:1.7cqw}
+      .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75cqw}
+      .tile{display:flex;align-items:center;gap:1cqw;min-width:0;padding:.75cqw 1cqw;background:#d7e6ea13;border:1px solid #ffffff0f;border-radius:1.35cqw}
+      .tile small{display:block;font-size:2.1cqw;color:#c1cbd0;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .tile ha-icon{color:#ffc15a;--mdc-icon-size:4.2cqw;flex-shrink:0}
-      .tile b{display:block;font-size:3.45cqw;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+      .tile b{display:block;font-size:3.15cqw;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
       .tile.accent b{color:#ffc15a}
-      .line{display:flex;gap:1cqw;align-items:center;justify-content:space-between;width:100%;font-size:2.65cqw;padding:.95cqw .65cqw .3cqw;line-height:1.25;color:#c7d0d5;min-width:0}
+      .line{display:flex;gap:1cqw;align-items:center;justify-content:space-between;width:100%;font-size:2.25cqw;padding:.55cqw .65cqw .22cqw;line-height:1.25;color:#c7d0d5;min-width:0}
       .line b{margin-left:auto;font-size:inherit;color:#f5fafc;white-space:nowrap;font-variant-numeric:tabular-nums}
       .line ha-icon{--mdc-icon-size:3.6cqw;color:#ffc15a;flex-shrink:0}
       .off+.stage{opacity:.5}
@@ -119,9 +162,19 @@ class X2DEnhancedCard extends HTMLElement {
         </div>
         ${button('light','mdi:lightbulb-outline',t.light,'light')}
         ${button('power_switch','mdi:power',t.switch,'power')}
-        <div class="meters">${meter('nozzle','mdi:printer-3d-nozzle-heat',t.nozzle)}${meter('nozzle2','mdi:printer-3d-nozzle-heat',t.nozzle2)}${meter('bed','mdi:heating-coil',t.bed)}${meter('chamber','mdi:thermometer',t.chamber)}${meter('fan','mdi:fan',t.fan)}</div>
-        <div class="stage">${e.status?`<button data-info="status" type="button" data-val="status">—</button>`:''}</div>
-        ${showCosts?`<div class="costs"><div class="cost-status" id="cost-status">${t.waiting}</div><div class="tiles">${tile('power','mdi:lightning-bolt',t.power)}${tile('current_cost','mdi:cash',t.cost,'accent')}${tile('current_energy','mdi:chart-line',t.energy)}${tile('last_cost','mdi:wallet-outline',t.last)}</div>${bottom('last_energy',t.lastEnergy)}${bottom('price',t.price)}</div>`:''}
+        ${e.model?`<button class="model-preview" id="model" data-info="model" type="button" aria-label="${esc(t.model)}" hidden><img id="model-img" alt="${esc(t.model)}"></button>`:''}
+        <div class="meters">
+          <div class="nozzles">${meter('nozzle','mdi:printer-3d-nozzle-heat',t.nozzle)}${meter('nozzle2','mdi:printer-3d-nozzle-heat',t.nozzle2)}</div>
+          ${meter('bed','mdi:heating-coil',t.bed,'bed')}${meter('chamber','mdi:thermometer',t.chamber,'chamber')}
+          ${meter(partFan,'mdi:fan',t.fan_part,'fan-meter part')}
+          ${meter('fan_left','mdi:fan',t.fan_left,'fan-meter left')}${meter('fan_right','mdi:fan',t.fan_right,'fan-meter right')}
+          ${meter('fan_exhaust','mdi:fan',t.fan_exhaust,'fan-meter exhaust')}${meter('fan_hotend','mdi:fan',t.fan_hotend,'fan-meter hotend')}
+        </div>
+        <div class="lower ${showCosts?'':'no-costs'}">
+          <div class="stage">${e.status?`<button data-info="status" type="button" data-val="status">—</button>`:''}</div>
+          ${e.job_name?`<button class="job" id="job" data-info="job_name" type="button" hidden></button>`:''}
+          ${showCosts?`<div class="costs"><div class="cost-status" id="cost-status">${t.waiting}</div><div class="tiles">${tile('power','mdi:lightning-bolt',t.power)}${tile('current_cost','mdi:cash',t.cost,'accent')}${tile('current_energy','mdi:chart-line',t.energy)}${tile('last_cost','mdi:wallet-outline',t.last)}</div>${bottom('last_energy',t.lastEnergy)}${bottom('price',t.price)}</div>`:''}
+        </div>
       </div></ha-card>`;
     this.shadowRoot.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>this._toggle(b.dataset.toggle)));
     this.shadowRoot.querySelectorAll('[data-info]').forEach(b=>{
@@ -132,6 +185,9 @@ class X2DEnhancedCard extends HTMLElement {
       b.addEventListener('click',()=>{if(!wasLong)this._more(b.dataset.info);wasLong=false;});
       b.addEventListener('contextmenu',ev=>ev.preventDefault());
     });
+    const model=this.shadowRoot.getElementById('model');const modelImg=this.shadowRoot.getElementById('model-img');
+    if(model&&modelImg){modelImg.addEventListener('error',()=>{model.hidden=true;});modelImg.addEventListener('load',()=>{if(modelImg.getAttribute('src')===this._modelSrc&&this._modelSrc)model.hidden=false;});}
+    this._modelSrc=null;
     this._renderedLang=this._lang; this._ready=true;
   }
   _update(){
@@ -144,7 +200,23 @@ class X2DEnhancedCard extends HTMLElement {
     const p=numeric(this._state('progress')); const pct=p===null?null:Math.min(100,Math.max(0,p));
     set('progress',pct===null?'—':nfmt(pct,0,lang)+'%'); this.shadowRoot.getElementById('bar').style.width=(pct??0)+'%';
     set('remaining',duration(this._state('remaining'),lang));set('end_time',endTime(this._state('end_time'),lang));
-    ['nozzle','nozzle2','bed','chamber'].forEach(k=>set(k,temp(k)));set('fan',val('fan',0,'%'));
+    ['nozzle','nozzle2','bed','chamber'].forEach(k=>set(k,temp(k)));
+    for(const k of FAN_KEYS){
+      const speed=fanValue(this._state(k));set(k,speed===null?'—':nfmt(speed,0,lang)+'%');
+      const el=this.shadowRoot.querySelector('[data-info="'+k+'"]');if(el)el.classList.toggle('spinning',speed!==null&&speed>0);
+    }
+    const off=!!this._id('power_switch')&&this._state('power_switch')?.state==='off';
+    const model=this.shadowRoot.getElementById('model'),modelImg=this.shadowRoot.getElementById('model-img');
+    if(model&&modelImg){
+      const pic=off?'':modelPicture(this._state('model'));
+      if(pic!==this._modelSrc){
+        this._modelSrc=pic;model.hidden=true;
+        if(pic)modelImg.setAttribute('src',pic);else modelImg.removeAttribute('src');
+      }
+    }
+    const job=this.shadowRoot.getElementById('job');
+    if(job){const name=this._state('job_name')?.state;job.hidden=off||invalid(name);if(!job.hidden){job.textContent=name;job.title=name;}}
+
     const status=this._state('status');set('status',labelStatus(status,lang,t.unknown));
     const stage=this.shadowRoot.querySelector('.stage button');if(stage){stage.classList.toggle('live',['printing','running'].includes(status?.state));stage.title=stage.textContent;}
     for(const [k,d,u] of [['power',0,this._state('power')?.attributes?.unit_of_measurement||'W'],['current_cost',2,currency],['current_energy',3,'kWh'],['last_cost',2,currency],['last_energy',3,'kWh'],['price',2,currency+'/kWh']])set(k,val(k,d,u));

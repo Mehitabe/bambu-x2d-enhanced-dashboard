@@ -4,7 +4,7 @@
 
 Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bambu Lab X2D. Łączy autorską wizualizację drukarki, ekranik LCD z postępem, sterowanie lampką i opcjonalnie gniazdkiem, temperatury oraz półprzezroczysty panel kosztów energii.
 
-**Wersja 0.1.2 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
+**Wersja 0.1.3 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
 
 ## Wygląd na dashboardzie Home Assistanta
 
@@ -16,7 +16,7 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 ## Co oferuje?
 - Procent wydruku, pozostały czas i przewidywane zakończenie.
-- Temperatury jednej lub dwóch dysz, stołu i komory, opcjonalny wentylator i bieżący etap.
+- Temperatury jednej lub dwóch dysz, stołu i komory, opcjonalne wentylatory, bieżący etap i miniatura modelu.
 - Przycisk światła oraz opcjonalny przycisk zasilania z potwierdzeniem wyłączenia.
 - Półprzezroczysty panel aktualnej mocy i kosztów oraz zapamiętane wartości ostatniego wydruku.
 - Kliknięcie lub długie przytrzymanie odczytu otwiera okno encji z historią; kliknięcie ceny umożliwia jej edycję.
@@ -42,7 +42,7 @@ Grafika drukarki jest wbudowana w plik JavaScript instalowany przez HACS — nie
 ### Instalacja ręczna (alternatywa)
 
 1. Pobierz pliki projektu i utwórz katalog `www/x2d-enhanced/` w katalogu konfiguracji HA. Skopiuj do niego `x2d-enhanced-card.js` oraz cały folder `assets/`.
-2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.2` jako **moduł JavaScript**. Odśwież przeglądarkę.
+2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.3` jako **moduł JavaScript**. Odśwież przeglądarkę.
 3. W edycji dashboardu dodaj kartę ręczną. Wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Zamień przykładowe identyfikatory encji na własne (Narzędzia deweloperskie → Stany). Usuń opcjonalne wiersze, jeśli drukarka nie udostępnia danej funkcji.
 4. Zapisz kartę. Na początek użyj pełnej szerokości jednej sekcji dashboardu. Karta nie modyfikuje innych kart.
 
@@ -62,7 +62,11 @@ Identyfikatory sprawdzisz w **Narzędzia deweloperskie → Stany**. Nazwy i iden
 | `nozzle2` | Temperatura drugiej dyszy, opcjonalna | `sensor.*`, °C lub °F |
 | `bed` | Temperatura stołu | `sensor.*`, °C lub °F |
 | `chamber` | Temperatura komory | `sensor.*`, °C lub °F |
-| `fan` | Prędkość wybranego wentylatora, opcjonalna | `sensor.*`, liczbowy % |
+| `fan_part` (lub wcześniejsze `fan`) | Nawiew na model | `sensor.*`, % lub `fan.*` |
+| `fan_left` / `fan_right` | Lewy / prawy wentylator dodatkowy | `sensor.*`, % lub `fan.*` |
+| `fan_exhaust` / `fan_hotend` | Wyciąg / chłodzenie hotendu | `sensor.*`, % lub `fan.*` |
+| `model` | Podgląd modelu (Cover Image), opcjonalny | `image.*` z atrybutem `entity_picture` |
+| `job_name` | Nazwa zadania, opcjonalna | `sensor.*` |
 | `light` | Oświetlenie komory, opcjonalne | `light.*` lub `switch.*` |
 | — (tylko automatyzacja) | Nazwa zadania | `sensor.*`, nazwa wydruku do dziennika |
 
@@ -97,7 +101,7 @@ Poniższe przykładowe encje tworzy dołączony pakiet. Możesz również użyć
 | `mdi:printer-3d-nozzle-heat` | Temperatura dyszy. |
 | `mdi:heating-coil` | Temperatura stołu. |
 | `mdi:thermometer` | Temperatura komory. |
-| `mdi:fan` | Prędkość wybranego wentylatora (%). |
+| `mdi:fan` | Prędkość wentylatora (%); ikona obraca się podczas pracy. |
 | `mdi:lightning-bolt` | Aktualny pobór mocy (W). |
 | `mdi:cash` | Bieżący koszt wydruku. |
 | `mdi:chart-line` | Energia zużyta podczas wydruku (kWh). |
@@ -106,7 +110,7 @@ Poniższe przykładowe encje tworzy dołączony pakiet. Możesz również użyć
 
 Kliknięcie lub dłuższe przytrzymanie odczytu otwiera okno encji z historią, jeżeli Recorder ją zapisuje. Ikony zasilania i lampki podświetlają się, gdy odpowiednia encja jest włączona.
 
-`language: pl`, `en` lub `auto` — język. `currency: PLN`, `EUR` itd. — waluta zgodna z jednostką pomocników. `show_costs: false` — bez panelu kosztów. Jeśli nie masz gniazdka z pomiarem energii, wybierz wersję podstawową.
+`language: pl`, `en` lub `auto` — język. `currency: PLN`, `EUR` itd. — waluta zgodna z jednostką pomocników. `show_costs: false` — bez panelu kosztów. Jeśli nie masz gniazdka z pomiarem energii, wybierz wersję podstawową. Podgląd modelu korzysta z encji obrazu HA i może wyświetlać ostatnią miniaturę, jeżeli integracja ją nadal udostępnia. Nie jest to transmisja z kamery.
 
 ## Opcjonalnie – pomiar kosztów energii
 
@@ -126,9 +130,9 @@ Jeżeli masz już własne pomocniki i sensory (np. z poprzedniego dashboardu), u
 
 - Pomiar startuje przy rozpoznanym etapie przygotowania/drukowania, a kończy się po 10 sekundach stanu `idle`. Może uwzględnić krótki czas bezczynności, ręczne nagrzewanie, kalibrację lub anulowany wydruk. Długa utrata połączenia, reset licznika i zmiany surowych stanów mogą wpływać na dokładność. Spadek licznika przy końcu jest odnotowany bez zapisania błędnego kosztu. Mierzymy koszt prądu, nie filamentu.
 - Wyłączenie fizycznego gniazdka odcina prąd; karta prosi o potwierdzenie, lecz nie gwarantuje bezpiecznej możliwości wyłączenia. Nie odcinaj zasilania w trakcie druku, chłodzenia ani konserwacji.
-- To niezależna karta, na razie bez odtwarzania AMS, kamery i miniatury modelu. Pozostałe standardowe karty HA można dodać obok.
+- To niezależna karta, na razie bez podglądu AMS i transmisji na żywo z kamery. Pozostałe standardowe karty HA można dodać obok.
 - Grafika jest oryginalną ilustracją stworzoną na podstawie zdjęcia drukarki udostępnionego przez autorkę projektu, nie oficjalnym renderem producenta. Nie dołączamy kodu ani grafiki innych kart.
-- Nie sprawdzono jeszcze działania na fizycznej drukarce ani w działającej instancji HA. Wersja 0.1.2 jest do testów.
+- Autorka potwierdziła instalację i podstawowe działanie karty w Home Assistancie. Nowe wskaźniki i podgląd modelu wymagają dalszych testów na żywo.
 
 ## Rozwój
 Po zmianie kodu lub grafiki uruchom `node scripts/build.mjs`, aby odtworzyć plik instalacyjny HACS. Test wersji źródłowej: `node tests/unit.mjs`, test paczki HACS: `node tests/unit.mjs --bundle`.

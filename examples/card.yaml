@@ -13,7 +13,13 @@ entities:
   bed: sensor.example_bed_temperature
   chamber: sensor.example_chamber_temperature
   # Optional. Remove a line if your device does not expose it.
-  # fan: sensor.example_fan
+  # fan_part: sensor.example_part_fan_speed
+  # fan_left: sensor.example_left_aux_fan_speed
+  # fan_right: sensor.example_right_aux_fan_speed
+  # fan_exhaust: sensor.example_exhaust_fan_speed
+  # fan_hotend: sensor.example_hotend_fan_speed
+  # model: image.example_cover_image
+  # job_name: sensor.example_task_name
   light: light.example_chamber
   # Optional physical smart plug. Turning it off cuts printer power.
   power_switch: switch.example_printer

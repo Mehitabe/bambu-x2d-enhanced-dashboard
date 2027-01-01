@@ -4,7 +4,7 @@
 
 An independent visual Lovelace card for Home Assistant, designed for the Bambu Lab X2D. It combines an original printer illustration, an LCD-inspired progress display, chamber light and optional plug controls, temperature readouts and an optional translucent print-energy panel.
 
-**Version 0.1.2 – preview.** Install through HACS as a custom Dashboard repository, or manually. Not yet listed in the default HACS catalog. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
+**Version 0.1.3 – preview.** Install through HACS as a custom Dashboard repository, or manually. Not yet listed in the default HACS catalog. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
 
 ## Dashboard in Home Assistant
 
@@ -17,7 +17,7 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 ## Features
 
 - Print progress, remaining time and estimated finish, updated from HA entities.
-- One or two nozzle temperatures, bed and chamber temperatures, optional fan and current stage.
+- One or two nozzle temperatures, bed and chamber temperatures, several optional fan readouts, current stage and optional model preview.
 - Chamber light toggle and optional physical power switch (confirmation before switching off).
 - Optional power, energy and electricity cost per job, with stored previous job totals.
 - Click or hold sensor readouts to open Home Assistant's more-info/history dialog; change the price by clicking its row.
@@ -44,7 +44,7 @@ The HACS distribution includes the printer illustration inside the JavaScript bu
 ### Manual installation (alternative)
 
 1. Download the project files. Under Home Assistant's configuration directory, create `www/x2d-enhanced/`. Copy `x2d-enhanced-card.js` and the complete `assets/` directory into it (keep the relative path).
-2. In HA, go to **Settings → Dashboards → Resources** (advanced mode may be necessary). Add a resource with URL `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.2`, type **JavaScript module**. Refresh the browser.
+2. In HA, go to **Settings → Dashboards → Resources** (advanced mode may be necessary). Add a resource with URL `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.3`, type **JavaScript module**. Refresh the browser.
 3. Edit your dashboard, add a manual card and paste [examples/card-minimal.yaml](examples/card-minimal.yaml) for basic monitoring, or [examples/card.yaml](examples/card.yaml) for the full energy panel. Replace every `sensor.example_...`, `light.example_...`, and `switch.example_...` with your own entity IDs from Developer Tools → States. Delete optional lines for absent capabilities.
 4. Save the card. Start with a card occupying one full dashboard section width. For mobile, a narrow section may make labels smaller. The card does not change your existing printer dashboard.
 
@@ -64,7 +64,11 @@ Use the entity IDs from your own Home Assistant instance (Developer Tools → St
 | `nozzle2` | Second nozzle temperature, optional | `sensor.*`, °C or °F |
 | `bed` | Bed temperature | `sensor.*`, °C or °F |
 | `chamber` | Chamber temperature | `sensor.*`, °C or °F |
-| `fan` | Fan speed (select one), optional | `sensor.*`, numeric % |
+| `fan_part` (or legacy `fan`) | Part cooling fan speed, optional | `sensor.*`, % or `fan.*` |
+| `fan_left` / `fan_right` | Left / right auxiliary fan speed | `sensor.*`, % or `fan.*` |
+| `fan_exhaust` / `fan_hotend` | Exhaust / hotend cooling fan speed | `sensor.*`, % or `fan.*` |
+| `model` | Cover Image (model preview), optional | `image.*` with `entity_picture` |
+| `job_name` | Task Name, optional | `sensor.*` |
 | `light` | Chamber light, optional | `light.*` or `switch.*` |
 | — (blueprint only) | Task name | `sensor.*`, job title for the logbook |
 
@@ -99,7 +103,7 @@ These examples are created by the included package. You can reuse equivalent exi
 | `mdi:printer-3d-nozzle-heat` | Nozzle temperature. |
 | `mdi:heating-coil` | Bed temperature. |
 | `mdi:thermometer` | Chamber temperature. |
-| `mdi:fan` | Selected fan speed (%). |
+| `mdi:fan` | Configured fan speed (%); rotates while running. |
 | `mdi:lightning-bolt` | Instantaneous power draw (W). |
 | `mdi:cash` | Current print cost. |
 | `mdi:chart-line` | Current print energy (kWh). |
@@ -108,7 +112,7 @@ These examples are created by the included package. You can reuse equivalent exi
 
 Click or hold a sensor readout to see its HA more-info dialog; the available history depends on Recorder. The power and light icons illuminate when the corresponding entity is on.
 
-Set `language: pl`, `en` or `auto`. Set `currency: PLN`, `EUR`, etc.; the price/helper units must match the currency selected. Set `show_costs: false` to remove the cost panel. Custom art can be specified with `image: /local/your-printer.webp`; overlay coordinates are tuned for the bundled illustration.
+Set `language: pl`, `en` or `auto`. Set `currency: PLN`, `EUR`, etc.; the price/helper units must match the currency selected. Set `show_costs: false` to remove the cost panel. The optional model preview uses the mapped Home Assistant image entity, which may retain the last print image. It is not a live camera stream; it requires the integration to provide a cover image. Custom art can be specified with `image: /local/your-printer.webp`; overlay coordinates are tuned for the bundled illustration.
 
 ### Optional: electricity cost tracking
 
@@ -127,10 +131,10 @@ Connect the printer to the dedicated metering smart plug described in Requiremen
 ### Important limitations
 
 - The blueprint starts at the first recognized preparation/printing stage and finishes after 10 seconds of `idle`; this includes a short idle period. It may also count manual heating, calibration and canceled prints. If the printer becomes unavailable, measurement stays active until idle returns; a long outage can therefore affect the result. Changes to stage names, integration behavior, missed transitions or counter resets may require adjustments. A decrease in the meter at finish is logged rather than billed.
-- This is an electricity-only estimate. No filament cost, power or network control beyond mapped HA entities, AMS display, camera or 3D model thumbnail in this preview. Those can be added independently.
+- This is an electricity-only estimate. No filament cost, power or network control beyond mapped HA entities, AMS display or live camera in this preview. Those can be added independently.
 - The power switch has an off confirmation, but cannot guarantee that cutting power is safe. Do not cut mains power during printing, cooling or maintenance.
 - The printer artwork is an original stylized illustration generated with a photograph provided by the project owner as physical reference; it is not an official product render. No original dashboard code or image assets are bundled.
-- Preview status: requires testing against real Home Assistant and the X2D integration. The YAML is parsed and JS syntax checked locally; a live HA test is not a claim of this release.
+- Preview status: installation and basic display have been confirmed by the project owner in Home Assistant. The updated fan and model preview overlays still require live testing; source and bundle pass local unit tests.
 
 ## Development
 
