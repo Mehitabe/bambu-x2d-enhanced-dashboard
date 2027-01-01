@@ -8,7 +8,7 @@ Jeśli podoba Ci się X2D Enhanced Dashboard, możesz wesprzeć jego dalszy rozw
 
 Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bambu Lab X2D. Łączy autorską wizualizację drukarki, ekranik LCD z postępem, sterowanie lampką i opcjonalnie gniazdkiem, temperatury oraz półprzezroczysty panel kosztów energii.
 
-**Wersja 0.2.0 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
+**Wersja 1.0.0 – stabilna.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
 
 ## Wygląd na dashboardzie Home Assistanta
 
@@ -37,7 +37,7 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 1. Otwórz HACS w Home Assistancie i wybierz **⋮ → Niestandardowe repozytoria**.
 2. Wklej adres `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`. Wybierz kategorię **Dashboard** (Pulpit / Frontend w starszych wersjach HACS) i dodaj repozytorium.
-3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz najnowsze opublikowane wydanie (np. `v0.2.0`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie najnowsze wydanie. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '0.2.0'` i nie ma zduplikowanego zasobu ręcznego.
+3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz najnowsze opublikowane wydanie (np. `v1.0.0`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie najnowsze wydanie. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '1.0.0'` i nie ma zduplikowanego zasobu ręcznego.
 4. HACS zwykle dodaje zasób automatycznie w dashboardach zarządzanych z interfejsu. Jeżeli nie widzisz zasobu, dodaj `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` jako moduł JavaScript w **Ustawienia → Panele → Zasoby** (lub w konfiguracji zasobów, jeżeli używasz trybu YAML). Nie rejestruj jednocześnie wersji ręcznej.
 5. Dodaj kartę ręczną do dashboardu i wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Podmień identyfikatory encji na własne.
 
@@ -46,7 +46,7 @@ Grafika drukarki jest wbudowana w plik JavaScript instalowany przez HACS — nie
 ### Instalacja ręczna (alternatywa)
 
 1. Pobierz pliki projektu i utwórz katalog `www/x2d-enhanced/` w katalogu konfiguracji HA. Skopiuj do niego `x2d-enhanced-card.js` oraz cały folder `assets/`.
-2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.2.0` jako **moduł JavaScript**. Odśwież przeglądarkę.
+2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=1.0.0` jako **moduł JavaScript**. Odśwież przeglądarkę.
 3. W edycji dashboardu dodaj kartę ręczną. Wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Zamień przykładowe identyfikatory encji na własne (Narzędzia deweloperskie → Stany). Usuń opcjonalne wiersze, jeśli drukarka nie udostępnia danej funkcji.
 4. Zapisz kartę. Na początek użyj pełnej szerokości jednej sekcji dashboardu. Karta nie modyfikuje innych kart.
 
@@ -144,7 +144,7 @@ Jeżeli masz już własne pomocniki i sensory (np. z poprzedniego dashboardu), u
 3. Skopiuj [blueprint automatyzacji](blueprints/print_cost.yaml) do `config/blueprints/automation/x2d/print_cost.yaml`. Przeładuj automatyzacje lub zrestartuj HA. Utwórz automatyzację z blueprintu **X2D Enhanced - electricity cost per print** i wskaż aktualny etap, licznik kWh, nazwę zadania oraz pięć pomocników. Dla tej drukarki powinna działać tylko jedna automatyzacja kosztów.
 4. Dodaj pełną kartę, uzupełniając faktyczne encje. W trakcie wydruku koszt i zużycie rosną; po zakończeniu bieżące wartości wracają do zera, a ostatnie pozostają zapisane. Historia pojawia się od utworzenia sensorów, jeśli Recorder je zapisuje.
 
-### Ograniczenia wersji testowej
+### Ograniczenia
 
 - Pomiar startuje przy rozpoznanym etapie przygotowania/drukowania, a kończy się po 10 sekundach stanu `idle`. Może uwzględnić krótki czas bezczynności, ręczne nagrzewanie, kalibrację lub anulowany wydruk. Długa utrata połączenia, reset licznika i zmiany surowych stanów mogą wpływać na dokładność. Spadek licznika przy końcu jest odnotowany bez zapisania błędnego kosztu. Mierzymy koszt prądu, nie filamentu.
 - Wyłączenie fizycznego gniazdka odcina prąd; karta prosi o potwierdzenie, lecz nie gwarantuje bezpiecznej możliwości wyłączenia. Nie odcinaj zasilania w trakcie druku, chłodzenia ani konserwacji.

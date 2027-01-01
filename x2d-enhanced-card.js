@@ -1,8 +1,8 @@
 /* X2D Enhanced Dashboard — independent Home Assistant visualization.
  * SPDX-License-Identifier: MIT
  */
-const VERSION = '0.2.0';
-const ART = new URL('./assets/printer.webp?v=0.2.0', import.meta.url).href;
+const VERSION = '1.0.0';
+const ART = new URL('./assets/printer.webp?v=1.0.0', import.meta.url).href;
 const STRINGS = {
   en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',currencyMismatch:'Check currency units',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D',model:'Model preview',job:'Print job',fan_part:'Part fan',fan_left:'Left fan',fan_right:'Right fan',fan_exhaust:'Exhaust fan',fan_hotend:'Hotend fan',door:'Enclosure door'},
   pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',currencyMismatch:'Sprawdź waluty encji',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D',model:'Podgląd modelu',job:'Zadanie',fan_part:'Nawiew',fan_left:'Lewy went.',fan_right:'Prawy went.',fan_exhaust:'Wyciąg',fan_hotend:'Hotend',door:'Drzwi obudowy'}

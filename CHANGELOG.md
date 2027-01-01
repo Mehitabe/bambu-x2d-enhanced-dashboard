@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- First stable release of X2D Enhanced Dashboard, based on the owner-tested 0.2.0 build.
+- Polish and English documentation, configurable currency, original printer illustration, printer controls and optional electricity costs.
+- Automated HACS repository validation and source/bundle unit tests.
+
 ## 0.2.0 (preview)
 - Automatic currency selection from tariff/cost entity units or Home Assistant settings, with a manual ISO-currency override and optional symbols.
 - Currency-specific monetary precision, localized number formatting, and a warning for incompatible units.
