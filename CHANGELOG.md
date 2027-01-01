@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.7 (preview)
+- Darken the printer chamber, toolhead, rails and build plate with a localized tint while retaining the original frame, door handle, and readable live indicators.
+
 ## 0.1.6 (preview)
 - Increase the card and printer illustration height by approximately 15% while retaining its width, to improve clearance between the bed temperature and print-stage indicator.
 

@@ -1,8 +1,8 @@
 /* X2D Enhanced Dashboard — independent Home Assistant visualization.
  * SPDX-License-Identifier: MIT
  */
-const VERSION = '0.1.6';
-const ART = new URL('./assets/printer.webp?v=0.1.6', import.meta.url).href;
+const VERSION = '0.1.7';
+const ART = new URL('./assets/printer.webp?v=0.1.7', import.meta.url).href;
 const STRINGS = {
   en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D',model:'Model preview',job:'Print job',fan_part:'Part fan',fan_left:'Left fan',fan_right:'Right fan',fan_exhaust:'Exhaust fan',fan_hotend:'Hotend fan',door:'Enclosure door'},
   pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D',model:'Podgląd modelu',job:'Zadanie',fan_part:'Nawiew',fan_left:'Lewy went.',fan_right:'Prawy went.',fan_exhaust:'Wyciąg',fan_hotend:'Hotend',door:'Drzwi obudowy'}
@@ -94,6 +94,8 @@ class X2DEnhancedCard extends HTMLElement {
       *{box-sizing:border-box}
       .machine{position:relative;container-type:inline-size;isolation:isolate;width:100%;aspect-ratio:1164/1554;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#353b40 0%,#20262b 55%,#11161b 100%)}
       .art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;z-index:0}
+      /* Tinted chamber glass; preserve the frame and handle, and keep all live overlays above the tint. */
+      .chamber-shade{position:absolute;inset:0;pointer-events:none;z-index:1;background:rgba(4,7,9,.36);clip-path:polygon(11% 21%,88.9% 21%,88.9% 50.85%,82.4% 50.85%,81.15% 51.2%,80.8% 52%,80.8% 52.95%,81.2% 53.75%,82.4% 54.1%,88.9% 54.1%,88.9% 90.35%,11% 90.35%)}
       .name {position:absolute;left:50%;bottom:4.7%;transform:translateX(-50%);max-width:70%;font-size:clamp(9px,2.3cqw,17px);color:#263137;letter-spacing:1.2px;font-weight:600;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .screen{position:absolute;left:13%;top:2.6%;width:30.8%;height:14.5%;background:linear-gradient(145deg,#172329,#090e12);border:1px solid #6f7a7d;border-radius:1.9cqw;padding:1.5cqw;box-shadow:inset 0 0 12px #000b,0 2px 6px #0008;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.45cqw;z-index:3;font-variant-numeric:tabular-nums}
       .screen strong{color:#f4fffc;font-size:5.7cqw;line-height:1;font-weight:650}
@@ -163,6 +165,7 @@ class X2DEnhancedCard extends HTMLElement {
       </style>
       <ha-card><div class="machine" data-x2d-version="${VERSION}" aria-label="${esc(c.name||t.printer)}">
         <img class="art" src="${esc(c.image||ART)}" alt="" draggable="false">
+        ${!c.image?'<div class="chamber-shade" aria-hidden="true"></div>':''}
         ${c.show_name===true?`<div class="name">${esc(c.name||t.untitled)}</div>`:''}
         <div class="screen" id="screen">
           <strong data-val="progress">—</strong>
