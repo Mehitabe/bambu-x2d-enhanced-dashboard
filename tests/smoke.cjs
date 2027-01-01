@@ -14,6 +14,18 @@ const assert=require('node:assert/strict');
   assert.equal(await page.evaluate(()=>window.lastInfo),'sensor.example_current_cost');
   await page.locator('x2d-enhanced-card').locator('[data-toggle=light]').click();
   assert.equal(await page.evaluate(()=>window.lastService.data.entity_id),'light.example_light');
+  // Check full localized time string and its visible layout at several widths.
+  for(const width of [720,540,380,320]) {
+   await page.setViewportSize({width,height:920});
+   const fit=await page.evaluate(()=>{
+    const root=window.card.shadowRoot, screen=root.querySelector('.screen'), remain=root.querySelector('.remaining'), end=root.querySelector('.end'), bar=root.querySelector('.progress');
+    const inside=(el,parent)=>{const a=el.getBoundingClientRect(),b=parent.getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1&&el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1};
+    return {text:remain.textContent.trim(),full:inside(remain,screen)&&inside(end,screen)&&inside(bar,screen)};
+   });
+   assert.equal(fit.text,'Pozostało: 2 godz. 17 min');
+   assert(fit.full,'Remaining/finish time fits at viewport '+width);
+  }
+  await page.setViewportSize({width:720,height:920});
   await page.screenshot({path:'tests/preview.png'});
   await page.setViewportSize({width:380,height:780});
   await page.screenshot({path:'tests/preview-mobile.png'});

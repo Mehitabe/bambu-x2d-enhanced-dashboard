@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (preview)
+- Increase the light and power controls, fan icons and temperature readouts by approximately 15%.
+- Fit the remaining time and estimated finish labels on the printer display without truncating the minutes; wrap longer text if necessary.
+
 ## 0.1.7 (preview)
 - Darken the printer chamber, toolhead, rails and build plate with a localized tint while retaining the original frame, door handle, and readable live indicators.
 

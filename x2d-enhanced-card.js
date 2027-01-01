@@ -1,8 +1,8 @@
 /* X2D Enhanced Dashboard — independent Home Assistant visualization.
  * SPDX-License-Identifier: MIT
  */
-const VERSION = '0.1.7';
-const ART = new URL('./assets/printer.webp?v=0.1.7', import.meta.url).href;
+const VERSION = '0.1.8';
+const ART = new URL('./assets/printer.webp?v=0.1.8', import.meta.url).href;
 const STRINGS = {
   en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D',model:'Model preview',job:'Print job',fan_part:'Part fan',fan_left:'Left fan',fan_right:'Right fan',fan_exhaust:'Exhaust fan',fan_hotend:'Hotend fan',door:'Enclosure door'},
   pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D',model:'Podgląd modelu',job:'Zadanie',fan_part:'Nawiew',fan_left:'Lewy went.',fan_right:'Prawy went.',fan_exhaust:'Wyciąg',fan_hotend:'Hotend',door:'Drzwi obudowy'}
@@ -99,14 +99,15 @@ class X2DEnhancedCard extends HTMLElement {
       .name {position:absolute;left:50%;bottom:4.7%;transform:translateX(-50%);max-width:70%;font-size:clamp(9px,2.3cqw,17px);color:#263137;letter-spacing:1.2px;font-weight:600;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .screen{position:absolute;left:13%;top:2.6%;width:30.8%;height:14.5%;background:linear-gradient(145deg,#172329,#090e12);border:1px solid #6f7a7d;border-radius:1.9cqw;padding:1.5cqw;box-shadow:inset 0 0 12px #000b,0 2px 6px #0008;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.45cqw;z-index:3;font-variant-numeric:tabular-nums}
       .screen strong{color:#f4fffc;font-size:5.7cqw;line-height:1;font-weight:650}
-      .screen small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:2.5cqw;color:#e6edf0;white-space:nowrap;line-height:1.15}
+      .screen small{max-width:100%;font-size:2.5cqw;color:#e6edf0;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.15;flex-shrink:0}
+      .screen .remaining{font-size:2.25cqw}
       .screen .end{color:#bdc9cd}
       .progress{height:1.1cqw;width:100%;background:#29343a;border-radius:8px;overflow:hidden;margin-top:.7cqw}
       .progress>span{display:block;height:100%;width:0;background:#56dcaa;border-radius:8px;transition:width .35s ease}
       .screen.off>*{visibility:hidden}
       button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:0;text-align:left;background:none}
       button:focus-visible{outline:2px solid #62e2bd;outline-offset:2px;}button:disabled{opacity:.5;cursor:default}
-      .control{position:absolute;z-index:5;width:8.4cqw;height:8.4cqw;border-radius:50%;display:grid;place-items:center;color:#8f9b9f;padding:0;background:transparent}
+      .control{position:absolute;z-index:5;width:8.4cqw;height:8.4cqw;border-radius:50%;display:grid;place-items:center;color:#8f9b9f;padding:0;background:transparent;transform:scale(1.15)}
       .control ha-icon{--mdc-icon-size:4.7cqw;display:block;filter:drop-shadow(0 1px 2px #0009)}
       .control.on{background:radial-gradient(ellipse,#ffb12d47 0%,#ffb12d17 38%,transparent 73%);color:#ffc149}.control.on ha-icon{filter:drop-shadow(0 0 4px #ffb13a99)}
       .light{left:54.5%;top:3.4%}.power{left:85%;top:3.4%}
@@ -116,9 +117,10 @@ class X2DEnhancedCard extends HTMLElement {
       .meter span,.tile span{min-width:0;display:block}
       .meter b{display:block;font-size:3.65cqw;line-height:1.12;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
       .meter:not(.fan-meter) ha-icon{display:none}
+      .meter:not(.fan-meter) b{font-size:4.2cqw}
       .meter.warm{background:radial-gradient(ellipse,#ff964445 0%,#ff9b3b20 34%,transparent 72%)}
-      .meter.warm b{text-shadow:0 0 9px #ffb0648c,0 1px 3px #000c}
-      .meter.fan-meter ha-icon{--mdc-icon-size:4.4cqw;color:#e9f4ff;filter:drop-shadow(0 1px 2px #000a)}
+      .meter.warm b{text-shadow:0 0 10.35px #ffb0648c,0 1px 3px #000c}
+      .meter.fan-meter ha-icon{--mdc-icon-size:5.06cqw;color:#e9f4ff;filter:drop-shadow(0 1px 2px #000a)}
       .meter.fan-meter.spinning{background:radial-gradient(ellipse,#4168d936 0%,#4168d918 38%,transparent 73%)}
       .meter.fan-meter.spinning ha-icon{animation:fan-spin 1.4s linear infinite;filter:drop-shadow(0 0 5px #719aff7a)}
       @keyframes fan-spin{to{transform:rotate(360deg)}}
@@ -169,7 +171,7 @@ class X2DEnhancedCard extends HTMLElement {
         ${c.show_name===true?`<div class="name">${esc(c.name||t.untitled)}</div>`:''}
         <div class="screen" id="screen">
           <strong data-val="progress">—</strong>
-          <small>${t.remaining}: <span data-val="remaining">—</span></small>
+          <small class="remaining">${t.remaining}: <span data-val="remaining">—</span></small>
           <small class="end">${t.end}: <span data-val="end_time">—</span></small>
           <div class="progress"><span id="bar"></span></div>
         </div>
