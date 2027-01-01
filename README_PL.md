@@ -6,7 +6,13 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 **Wersja 0.1.1 – testowa.** Instalacja ręczna, jeszcze nie przez HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
 
-![Oryginalna wizualizacja drukarki](assets/printer.webp)
+## Wygląd na dashboardzie Home Assistanta
+
+![Dashboard autorki z ekranikiem postępu, przyciskami światła i zasilania, temperaturami, wentylatorami i panelem kosztów](docs/screenshots/ha-dashboard.webp)
+
+*Zrzut ekranu udostępniony przez autorkę projektu: dashboard X2D w trakcie drukowania. To odniesienie wizualne dla projektu, a nie potwierdzenie testu samodzielnej karty w wersji testowej. Rozmieszczenie i dostępność wskaźników zależą od konfiguracji. Widoczne zerowe koszty oznaczają oczekiwanie na rozpoczęcie pomiaru — najlepiej sprawdzić pomiar podczas kolejnego pełnego wydruku.*
+
+[Zobacz autorską ilustrację drukarki dołączoną do projektu](assets/printer.webp).
 
 ## Co oferuje?
 - Procent wydruku, pozostały czas i przewidywane zakończenie.
@@ -16,6 +22,13 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 - Kliknięcie lub długie przytrzymanie odczytu otwiera okno encji z historią; kliknięcie ceny umożliwia jej edycję.
 - Etykiety PL/EN i konfigurowalna waluta. Nie wymaga `button-card` ani `card-mod`.
 
+## Wymagania
+
+- Home Assistant z dashboardem (Lovelace) oraz połączona drukarka X2D udostępniająca wymagane encje. Kompatybilnym źródłem danych jest [integracja Bambu Lab](https://github.com/greghesp/ha-bambulab) — zobacz [listę encji](https://github.com/greghesp/ha-bambulab/blob/main/docs/entities.mdx).
+- **Do obliczania kosztów wydruku potrzebujesz inteligentnego gniazdka z pomiarem energii** (lub równoważnego dedykowanego licznika), zintegrowanego z Home Assistantem. Gniazdko musi udostępniać narastające zużycie w **kWh** oraz bieżącą moc w **W**. Dobierz je do maksymalnego poboru mocy drukarki. Zwykłe gniazdko ze zdalnym włączaniem i wyłączaniem, ale bez pomiaru energii, nie wystarczy do obliczania kosztów.
+- Gniazdko nie jest wymagane, jeśli chcesz korzystać tylko z podglądu drukarki. Ustaw wtedy `show_costs: false`. Przełącznik `switch.*` gniazdka dodaj wyłącznie wtedy, gdy chcesz sterować zasilaniem z karty.
+- Do pomiaru kosztów potrzebne są dodatkowe pomocniki i dwa sensory szablonowe z dołączonego pakietu. Nie trzeba instalować dodatkowych kart frontendowych.
+
 ## Instalacja karty
 
 1. Pobierz pliki projektu i utwórz katalog `www/x2d-enhanced/` w katalogu konfiguracji HA. Skopiuj do niego `x2d-enhanced-card.js` oraz cały folder `assets/`.
@@ -23,30 +36,71 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 3. W edycji dashboardu dodaj kartę ręczną. Wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Zamień przykładowe identyfikatory encji na własne (Narzędzia deweloperskie → Stany). Usuń opcjonalne wiersze, jeśli drukarka nie udostępnia danej funkcji.
 4. Zapisz kartę. Na początek użyj pełnej szerokości jednej sekcji dashboardu. Karta nie modyfikuje innych kart.
 
-### Znaczenie pól
+### Z jakich encji korzysta karta?
 
-| Pole | Co wybrać |
+Identyfikatory sprawdzisz w **Narzędzia deweloperskie → Stany**. Nazwy i identyfikatory zależą od modelu, wersji integracji, języka HA oraz nazwy Twojego urządzenia. Poniżej podano funkcje encji, a nie sztywne identyfikatory.
+
+#### Encje z integracji drukarki
+
+| Pole w YAML | Szukana encja | Domena / wartość |
+|---|---|---|
+| `progress` | Postęp drukowania | `sensor.*`, % |
+| `remaining` | Pozostały czas | `sensor.*`, min (także s, h, d) |
+| `end_time` | Czas zakończenia | `sensor.*`, timestamp lub HH:MM |
+| `status` | Aktualny stan/etap (Current stage, nie ogólny status wydruku) | `sensor.*`, np. `printing`, `idle` |
+| `nozzle` | Temperatura dyszy (aktywnej lub lewej/prawej) | `sensor.*`, °C lub °F |
+| `nozzle2` | Temperatura drugiej dyszy, opcjonalna | `sensor.*`, °C lub °F |
+| `bed` | Temperatura stołu | `sensor.*`, °C lub °F |
+| `chamber` | Temperatura komory | `sensor.*`, °C lub °F |
+| `fan` | Prędkość wybranego wentylatora, opcjonalna | `sensor.*`, liczbowy % |
+| `light` | Oświetlenie komory, opcjonalne | `light.*` lub `switch.*` |
+| — (tylko automatyzacja) | Nazwa zadania | `sensor.*`, nazwa wydruku do dziennika |
+
+#### Encje smart gniazdka / licznika (opcjonalne)
+
+| Pole w YAML | Szukana encja | Domena / wartość |
+|---|---|---|
+| `power_switch` | Przełącznik gniazdka | `switch.*`, on/off; fizycznie odcina zasilanie |
+| `power` | Aktualny pobór mocy | `sensor.*`, W |
+| — (automatyzacja i szablony) | Całkowite zużycie energii | `sensor.*`, narastający licznik kWh, nie bieżąca moc |
+
+#### Pomocniki i sensory kosztów (opcjonalne)
+
+Poniższe przykładowe encje tworzy dołączony pakiet. Możesz również użyć własnych odpowiedników.
+
+| Pole w YAML | Przykładowy identyfikator encji | Funkcja |
+|---|---|---|
+| `measurement` | `input_boolean.x2d_pomiar` | Aktywny pomiar |
+| `current_cost` | `sensor.x2d_current_print_cost` | Bieżący koszt |
+| `current_energy` | `sensor.x2d_current_print_energy` | Bieżące zużycie (kWh) |
+| `last_cost` | `input_number.x2d_last_cost` | Koszt ostatniego wydruku |
+| `last_energy` | `input_number.x2d_last_energy` | Energia ostatniego wydruku (kWh) |
+| `price` | `input_number.x2d_energy_price` | Cena energii za kWh |
+| — (automatyzacja i szablony) | `input_number.x2d_energy_start` | Stan licznika na początku pomiaru |
+
+### Ikony na karcie
+
+| Ikona (Material Design Icons) | Znaczenie / działanie |
 |---|---|
-| progress | Postęp drukowania (%) |
-| remaining | Pozostały czas (min; obsługuje także s/h/d) |
-| end_time | Czas zakończenia (timestamp lub HH:MM) |
-| status | Encja aktualnego stanu/etapu drukowania (surowy enum) |
-| nozzle / nozzle2 | Temperatura dyszy / opcjonalnie drugiej dyszy |
-| bed / chamber | Temperatura stołu / komory |
-| fan | Opcjonalna prędkość wentylatora (%) |
-| light | Oświetlenie komory (`light.*` lub `switch.*`) |
-| power_switch | Opcjonalne gniazdko zasilania (`switch.*`) |
-| power | Aktualny pobór mocy |
-| measurement | Przełącznik aktywnego pomiaru |
-| current_cost / current_energy | Bieżące sensory kosztu / energii |
-| last_cost / last_energy | Pomocniki kosztu / zużycia ostatniego wydruku |
-| price | Pomocnik ceny prądu za kWh |
+| `mdi:power` | Steruje gniazdkiem, przed wyłączeniem wymaga potwierdzenia. |
+| `mdi:lightbulb-outline` | Włącza i wyłącza oświetlenie komory. |
+| `mdi:printer-3d-nozzle-heat` | Temperatura dyszy. |
+| `mdi:heating-coil` | Temperatura stołu. |
+| `mdi:thermometer` | Temperatura komory. |
+| `mdi:fan` | Prędkość wybranego wentylatora (%). |
+| `mdi:lightning-bolt` | Aktualny pobór mocy (W). |
+| `mdi:cash` | Bieżący koszt wydruku. |
+| `mdi:chart-line` | Energia zużyta podczas wydruku (kWh). |
+| `mdi:wallet-outline` | Koszt ostatniego wydruku. |
+| `mdi:pencil-outline` | Edycja ceny energii. |
+
+Kliknięcie lub dłuższe przytrzymanie odczytu otwiera okno encji z historią, jeżeli Recorder ją zapisuje. Ikony zasilania i lampki podświetlają się, gdy odpowiednia encja jest włączona.
 
 `language: pl`, `en` lub `auto` — język. `currency: PLN`, `EUR` itd. — waluta zgodna z jednostką pomocników. `show_costs: false` — bez panelu kosztów. Jeśli nie masz gniazdka z pomiarem energii, wybierz wersję podstawową.
 
 ## Opcjonalnie – pomiar kosztów energii
 
-Jeżeli masz już własne pomocniki i sensory (np. z poprzedniego dashboardu), użyj ich, zamiast tworzyć duplikaty. Potrzebujesz narastającego licznika energii w **kWh** oraz sensora mocy.
+Jeżeli masz już własne pomocniki i sensory (np. z poprzedniego dashboardu), użyj ich, zamiast tworzyć duplikaty. Podłącz drukarkę do opisanego wyżej gniazdka pomiarowego. Koszt obliczamy według wzoru **(aktualny licznik kWh − licznik kWh na początku wydruku) × cena za kWh**. Jeżeli licznik obejmuje inne urządzenia, ich zużycie również zostanie doliczone.
 
 1. Skopiuj [pakiet pomocników i sensorów](packages/x2d_costs.yaml) do folderu `packages/` konfiguracji HA. Podmień **wszystkie** wystąpienia `sensor.example_total_energy` na swój licznik. Ustaw odpowiednią walutę w jednostkach. Jeśli pakiety nie są jeszcze włączone, dodaj (lub uzupełnij istniejącą sekcję `homeassistant:`):
    ```yaml

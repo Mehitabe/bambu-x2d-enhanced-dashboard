@@ -6,7 +6,13 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 
 **Version 0.1.1 – preview.** Manual installation; not a HACS release. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
 
-![Original printer artwork](assets/printer.webp)
+## Dashboard in Home Assistant
+
+![Owner's dashboard showing the print display, light and power controls, temperatures, fans and electricity cost panel](docs/screenshots/ha-dashboard.webp)
+
+*Screenshot supplied by the project owner: a live X2D dashboard during a print. This is a visual reference for the project, not a verification of the standalone preview card. The exact arrangement and available indicators depend on your card configuration. The zero cost readings shown here are waiting for measurement to begin; the next complete print is the appropriate measurement test.*
+
+[View the bundled original printer illustration](assets/printer.webp).
 
 ## Features
 
@@ -18,6 +24,13 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 - Polish and English labels; configurable currency; no account or network requests from the card.
 - Optional energy tracking blueprint and template sensors. No button-card or card-mod required.
 
+## Requirements
+
+- Home Assistant with a dashboard (Lovelace), and a connected X2D exposing the printer entities. A compatible source is the [Bambu Lab integration](https://github.com/greghesp/ha-bambulab); see its [entity reference](https://github.com/greghesp/ha-bambulab/blob/main/docs/entities.mdx).
+- **For electricity cost tracking: use a dedicated smart plug with energy metering** (or an equivalent dedicated energy meter), integrated into Home Assistant. The plug must expose a cumulative energy sensor in **kWh** and a live power sensor in **W**. It must be rated for the printer's maximum electrical load. A plug that only switches on/off is not sufficient for calculating print energy.
+- The smart plug is optional if you only want the printer-status card. Use `show_costs: false` for that setup. Add the plug's `switch.*` entity only if you want to control mains power from the card.
+- The cost blueprint/package uses additional HA helpers and two template sensors, described below. No separate custom frontend dependencies are required.
+
 ## Installation
 
 1. Download the project files. Under Home Assistant's configuration directory, create `www/x2d-enhanced/`. Copy `x2d-enhanced-card.js` and the complete `assets/` directory into it (keep the relative path).
@@ -27,28 +40,69 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 
 ### Entity mapping
 
-| Key | Entity / expected units |
+Use the entity IDs from your own Home Assistant instance (Developer Tools → States). Names, IDs, translations and available sensors vary with the printer model and integration version. The labels below identify the data to look for; they are not fixed entity IDs.
+
+#### Printer integration
+
+| Card key | Entity to select | Domain / value |
+|---|---|---|
+| `progress` | Print progress | `sensor.*`, % |
+| `remaining` | Remaining time | `sensor.*`, min (also s, h, d) |
+| `end_time` | End time | `sensor.*`, timestamp or HH:MM |
+| `status` | Current stage (not the general print status) | `sensor.*`, raw enum such as `printing` or `idle` |
+| `nozzle` | Nozzle temperature (active or left/right) | `sensor.*`, °C or °F |
+| `nozzle2` | Second nozzle temperature, optional | `sensor.*`, °C or °F |
+| `bed` | Bed temperature | `sensor.*`, °C or °F |
+| `chamber` | Chamber temperature | `sensor.*`, °C or °F |
+| `fan` | Fan speed (select one), optional | `sensor.*`, numeric % |
+| `light` | Chamber light, optional | `light.*` or `switch.*` |
+| — (blueprint only) | Task name | `sensor.*`, job title for the logbook |
+
+#### Smart plug / energy meter (optional)
+
+| Card key | Entity to select | Domain / value |
+|---|---|---|
+| `power_switch` | Smart plug switch | `switch.*`, on/off; physical mains cut |
+| `power` | Current consumption | `sensor.*`, W |
+| — (blueprint and templates) | Cumulative energy consumption | `sensor.*`, kWh; must be a running total, not instantaneous power |
+
+#### Cost tracking helpers and sensors (optional)
+
+These examples are created by the included package. You can reuse equivalent existing entities instead.
+
+| Card key | Example entity ID | Purpose |
+|---|---|---|
+| `measurement` | `input_boolean.x2d_pomiar` | Measurement active |
+| `current_cost` | `sensor.x2d_current_print_cost` | Current print cost |
+| `current_energy` | `sensor.x2d_current_print_energy` | Current print energy (kWh) |
+| `last_cost` | `input_number.x2d_last_cost` | Saved last print cost |
+| `last_energy` | `input_number.x2d_last_energy` | Saved last print energy (kWh) |
+| `price` | `input_number.x2d_energy_price` | Energy price per kWh |
+| — (blueprint and templates) | `input_number.x2d_energy_start` | Energy meter reading when measurement begins |
+
+### Card icon guide
+
+| Icon (Material Design Icons) | Meaning / action |
 |---|---|
-| progress | Print progress (%) |
-| remaining | Remaining time (min by default; s, h, d supported) |
-| end_time | Finish timestamp or HH:MM |
-| status | Raw printer current-stage enum |
-| nozzle / nozzle2 | Nozzle temperature (°C or °F), second optional |
-| bed / chamber | Bed / chamber temperature |
-| fan | Optional fan speed (%) |
-| light | Optional chamber light, `light.*` or `switch.*` |
-| power_switch | Optional smart plug, `switch.*`; **physical mains cut**, not a pause control |
-| power | Live power meter (W, or configured entity unit) |
-| measurement | Measurement-active helper, `input_boolean.*` |
-| current_cost / current_energy | Current print cost / kWh template sensors |
-| last_cost / last_energy | Saved last print cost / kWh number helpers |
-| price | Price per kWh number helper (click to edit) |
+| `mdi:power` | Toggle the smart plug. Confirmation before switching off. |
+| `mdi:lightbulb-outline` | Toggle the chamber light. |
+| `mdi:printer-3d-nozzle-heat` | Nozzle temperature. |
+| `mdi:heating-coil` | Bed temperature. |
+| `mdi:thermometer` | Chamber temperature. |
+| `mdi:fan` | Selected fan speed (%). |
+| `mdi:lightning-bolt` | Instantaneous power draw (W). |
+| `mdi:cash` | Current print cost. |
+| `mdi:chart-line` | Current print energy (kWh). |
+| `mdi:wallet-outline` | Last print cost. |
+| `mdi:pencil-outline` | Open the energy-price helper for editing. |
+
+Click or hold a sensor readout to see its HA more-info dialog; the available history depends on Recorder. The power and light icons illuminate when the corresponding entity is on.
 
 Set `language: pl`, `en` or `auto`. Set `currency: PLN`, `EUR`, etc.; the price/helper units must match the currency selected. Set `show_costs: false` to remove the cost panel. Custom art can be specified with `image: /local/your-printer.webp`; overlay coordinates are tuned for the bundled illustration.
 
 ### Optional: electricity cost tracking
 
-Requires a cumulative energy meter in **kWh** and a power meter from a dedicated socket; any loads sharing that meter are included in the cost. The package is for a **single printer**. If you already have helpers and template sensors, reuse them and skip the package.
+Connect the printer to the dedicated metering smart plug described in Requirements. The calculation is **(current cumulative kWh − starting cumulative kWh) × price per kWh**. Any other loads sharing the meter are included in the cost. The package is for a **single printer**. If you already have helpers and template sensors, reuse them and skip the package.
 
 1. Copy [packages/x2d_costs.yaml](packages/x2d_costs.yaml) into your HA `packages/` directory. Replace **every** occurrence of `sensor.example_total_energy` with the actual kWh meter. Use the same currency in the helper and sensor units. If packages are not enabled, add (or merge with your existing `homeassistant:` section):
    ```yaml
