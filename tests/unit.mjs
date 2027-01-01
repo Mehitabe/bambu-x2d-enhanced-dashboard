@@ -11,11 +11,12 @@ globalThis.HTMLElement=class {
 const bundle = process.argv.includes('--bundle');
 await import(bundle ? '../dist/bambu-x2d-enhanced-dashboard.js' : '../x2d-enhanced-card.js');
 const Card=registry.get('x2d-enhanced-card');
-assert(Card);assert.equal(Card.version,'0.1.5');
+assert(Card);assert.equal(Card.version,'0.1.6');
 const card=new Card();
 const entities={progress:'sensor.progress',remaining:'sensor.remaining',end_time:'sensor.end',status:'sensor.stage',current_cost:'sensor.cost',measurement:'input_boolean.measure',power_switch:'switch.plug',light:'light.chamber',model:'image.preview',job_name:'sensor.job',nozzle:'sensor.nozzle',bed:'sensor.bed',chamber:'sensor.chamber',fan_part:'sensor.part',fan_left:'sensor.left',fan_right:'fan.right',fan_exhaust:'sensor.exhaust',door:'binary_sensor.door'};
 let calls=[];
 card.setConfig({entities,language:'auto',currency:'PLN'});
+assert(card.shadowRoot.innerHTML.includes('aspect-ratio:1164/1554'), 'Card height increased approximately 15%');
 if (bundle) assert(card.shadowRoot.innerHTML.includes('src="data:image/webp;base64,'), 'Bundle must include artwork');
 card.hass={language:'pl',states:{'sensor.progress':{state:'83'},'sensor.remaining':{state:'74',attributes:{unit_of_measurement:'min'}},'sensor.end':{state:'2027-01-01T14:26:00+01:00'},'sensor.stage':{state:'printing'},'sensor.cost':{state:'0.42'},'switch.plug':{state:'on'},'light.chamber':{state:'on'},'input_boolean.measure':{state:'on'},'image.preview':{state:'2027-01-01T14:00:00+01:00',attributes:{entity_picture:'/api/image_proxy/image.preview?token=example'}},'sensor.job':{state:'Example print'},'sensor.nozzle':{state:'255'},'sensor.bed':{state:'70'},'sensor.chamber':{state:'41'},'sensor.part':{state:'80'},'sensor.left':{state:'20'},'fan.right':{state:'on',attributes:{percentage:10}},'sensor.exhaust':{state:'0'},'binary_sensor.door':{state:'off'}},callService:(...a)=>calls.push(a)};
 const get=k=>card.shadowRoot.querySelector('[data-val="'+k+'"]').textContent;

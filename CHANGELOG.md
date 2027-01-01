@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.6 (preview)
+- Increase the card and printer illustration height by approximately 15% while retaining its width, to improve clearance between the bed temperature and print-stage indicator.
+
 ## 0.1.5 (preview)
 - Move the chamber-light button slightly right to clear the printer illustration.
 
