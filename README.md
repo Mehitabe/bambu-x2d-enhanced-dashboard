@@ -8,9 +8,9 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 
 ## Dashboard in Home Assistant
 
-![Owner's dashboard showing the print display, light and power controls, temperatures, fans and electricity cost panel](docs/screenshots/ha-dashboard.webp)
+![X2D Enhanced Dashboard with English labels, including print display, light and power controls, temperatures, fans and electricity cost panel](docs/screenshots/ha-dashboard-en.webp)
 
-*Screenshot supplied by the project owner: a live X2D dashboard during a print. This is a visual reference for the project, not a verification of the standalone preview card. The exact arrangement and available indicators depend on your card configuration. The zero cost readings shown here are waiting for measurement to begin; the next complete print is the appropriate measurement test.*
+*English-localized illustration based on a real screenshot of v0.1.5 running in Home Assistant during print preparation. Set `language: en` for English interface labels. The original, unedited live capture is shown in the [Polish README](README_PL.md). The cost values are zero because measurement had not started at the time of capture.*
 
 [View the bundled original printer illustration](assets/printer.webp).
 
@@ -21,7 +21,7 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 - Chamber light toggle and optional physical power switch (confirmation before switching off).
 - Optional power, energy and electricity cost per job, with stored previous job totals.
 - Click or hold sensor readouts to open Home Assistant's more-info/history dialog; change the price by clicking its row.
-- Polish and English labels; configurable currency; no account or network requests from the card.
+- Polish and English labels; configurable currency; no additional account or external network requests from the card; the optional model image is loaded from Home Assistant.
 - Optional energy tracking blueprint and template sensors. No button-card or card-mod required.
 
 ## Requirements
@@ -35,7 +35,7 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 
 1. Open HACS in Home Assistant and select **⋮ → Custom repositories**.
 2. Enter `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`, select **Dashboard** (Frontend / Plugin in older HACS versions), then add the repository.
-3. Open **X2D Enhanced Dashboard** in HACS and download the available version from the default branch (`main`). Reload the browser after the download. For an update, refresh repository information in HACS and redownload the default branch if the update is not offered automatically. If the old layout remains, check that the served JS resource contains `const VERSION = '0.1.5'` and remove any duplicate manual resource.
+3. Open **X2D Enhanced Dashboard** in HACS and download the latest published release (e.g. `v0.1.5`). Reload the browser after the download. For an update, refresh repository information in HACS and redownload the latest release if the update is not offered automatically. If the old layout remains, check that the served JS resource contains `const VERSION = '0.1.5'` and remove any duplicate manual resource.
 4. HACS normally registers the resource automatically in storage-mode dashboards. If it is missing, add `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` as a JavaScript module under **Settings → Dashboards → Resources** (or your YAML-mode resource configuration). Do not register the manual version at the same time.
 5. Add a manual dashboard card and paste [the basic YAML](examples/card-minimal.yaml) or [the full YAML](examples/card.yaml). Replace the example entity IDs with your own.
 
@@ -135,7 +135,7 @@ Connect the printer to the dedicated metering smart plug described in Requiremen
 - This is an electricity-only estimate. No filament cost, power or network control beyond mapped HA entities, AMS display or live camera in this preview. Those can be added independently.
 - The power switch has an off confirmation, but cannot guarantee that cutting power is safe. Do not cut mains power during printing, cooling or maintenance.
 - The printer artwork is an original stylized illustration generated with a photograph provided by the project owner as physical reference; it is not an official product render. No original dashboard code or image assets are bundled.
-- Preview status: installation and basic display have been confirmed by the project owner in Home Assistant. The updated fan and model preview overlays still require live testing; source and bundle pass local unit tests.
+- Preview status: HACS installation and the temperature, fan, model preview and cost panel display have been confirmed in the project owner's Home Assistant. Full-job energy measurement accuracy and individual control actions still require separate testing; source and bundle pass local unit tests.
 
 ## Development
 

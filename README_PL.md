@@ -10,7 +10,7 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 ![Dashboard autorki z ekranikiem postępu, przyciskami światła i zasilania, temperaturami, wentylatorami i panelem kosztów](docs/screenshots/ha-dashboard.webp)
 
-*Zrzut ekranu udostępniony przez autorkę projektu: dashboard X2D w trakcie drukowania. To odniesienie wizualne dla projektu, a nie potwierdzenie testu samodzielnej karty w wersji testowej. Rozmieszczenie i dostępność wskaźników zależą od konfiguracji. Widoczne zerowe koszty oznaczają oczekiwanie na rozpoczęcie pomiaru — najlepiej sprawdzić pomiar podczas kolejnego pełnego wydruku.*
+*Rzeczywisty zrzut karty X2D Enhanced Dashboard v0.1.5, zainstalowanej z HACS i przetestowanej przez autorkę w Home Assistancie podczas przygotowywania wydruku. Widoczne temperatury, wentylatory, podgląd modelu, ikony oświetlenia i zasilania oraz panel kosztów korzystają z encji HA. Wartości kosztów wynoszą zero, ponieważ pomiar nie był jeszcze aktywny w chwili wykonania zrzutu.*
 
 [Zobacz autorską ilustrację drukarki dołączoną do projektu](assets/printer.webp).
 
@@ -33,7 +33,7 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 1. Otwórz HACS w Home Assistancie i wybierz **⋮ → Niestandardowe repozytoria**.
 2. Wklej adres `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`. Wybierz kategorię **Dashboard** (Pulpit / Frontend w starszych wersjach HACS) i dodaj repozytorium.
-3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz dostępną wersję z gałęzi domyślnej (`main`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie gałąź domyślną. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '0.1.5'` i nie ma zduplikowanego zasobu ręcznego.
+3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz najnowsze opublikowane wydanie (np. `v0.1.5`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie najnowsze wydanie. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '0.1.5'` i nie ma zduplikowanego zasobu ręcznego.
 4. HACS zwykle dodaje zasób automatycznie w dashboardach zarządzanych z interfejsu. Jeżeli nie widzisz zasobu, dodaj `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` jako moduł JavaScript w **Ustawienia → Panele → Zasoby** (lub w konfiguracji zasobów, jeżeli używasz trybu YAML). Nie rejestruj jednocześnie wersji ręcznej.
 5. Dodaj kartę ręczną do dashboardu i wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Podmień identyfikatory encji na własne.
 
@@ -133,7 +133,7 @@ Jeżeli masz już własne pomocniki i sensory (np. z poprzedniego dashboardu), u
 - Wyłączenie fizycznego gniazdka odcina prąd; karta prosi o potwierdzenie, lecz nie gwarantuje bezpiecznej możliwości wyłączenia. Nie odcinaj zasilania w trakcie druku, chłodzenia ani konserwacji.
 - To niezależna karta, na razie bez podglądu AMS i transmisji na żywo z kamery. Pozostałe standardowe karty HA można dodać obok.
 - Grafika jest oryginalną ilustracją stworzoną na podstawie zdjęcia drukarki udostępnionego przez autorkę projektu, nie oficjalnym renderem producenta. Nie dołączamy kodu ani grafiki innych kart.
-- Autorka potwierdziła instalację i podstawowe działanie karty w Home Assistancie. Nowe wskaźniki i podgląd modelu wymagają dalszych testów na żywo.
+- Autorka potwierdziła instalację przez HACS i wyświetlanie karty z temperaturami, wentylatorami, miniaturą modelu oraz panelem kosztów. Dokładność pełnego pomiaru kosztów i wszystkie akcje sterowania nadal wymagają osobnych testów.
 
 ## Rozwój
 Po zmianie kodu lub grafiki uruchom `node scripts/build.mjs`, aby odtworzyć plik instalacyjny HACS. Test wersji źródłowej: `node tests/unit.mjs`, test paczki HACS: `node tests/unit.mjs --bundle`.
