@@ -3,6 +3,8 @@ name: X2D
 language: auto
 currency: PLN
 show_costs: true
+# show_job_name: true
+# show_name: true
 entities:
   progress: sensor.example_print_progress
   remaining: sensor.example_remaining_time
@@ -20,6 +22,7 @@ entities:
   # fan_hotend: sensor.example_hotend_fan_speed
   # model: image.example_cover_image
   # job_name: sensor.example_task_name
+  # door: binary_sensor.example_enclosure_door
   light: light.example_chamber
   # Optional physical smart plug. Turning it off cuts printer power.
   power_switch: switch.example_printer

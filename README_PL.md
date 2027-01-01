@@ -4,7 +4,7 @@
 
 Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bambu Lab X2D. Łączy autorską wizualizację drukarki, ekranik LCD z postępem, sterowanie lampką i opcjonalnie gniazdkiem, temperatury oraz półprzezroczysty panel kosztów energii.
 
-**Wersja 0.1.3 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
+**Wersja 0.1.4 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
 
 ## Wygląd na dashboardzie Home Assistanta
 
@@ -33,7 +33,7 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 1. Otwórz HACS w Home Assistancie i wybierz **⋮ → Niestandardowe repozytoria**.
 2. Wklej adres `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`. Wybierz kategorię **Dashboard** (Pulpit / Frontend w starszych wersjach HACS) i dodaj repozytorium.
-3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz dostępną wersję z gałęzi domyślnej (`main`). Po pobraniu odśwież przeglądarkę.
+3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz dostępną wersję z gałęzi domyślnej (`main`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie gałąź domyślną. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '0.1.4'` i nie ma zduplikowanego zasobu ręcznego.
 4. HACS zwykle dodaje zasób automatycznie w dashboardach zarządzanych z interfejsu. Jeżeli nie widzisz zasobu, dodaj `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` jako moduł JavaScript w **Ustawienia → Panele → Zasoby** (lub w konfiguracji zasobów, jeżeli używasz trybu YAML). Nie rejestruj jednocześnie wersji ręcznej.
 5. Dodaj kartę ręczną do dashboardu i wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Podmień identyfikatory encji na własne.
 
@@ -42,7 +42,7 @@ Grafika drukarki jest wbudowana w plik JavaScript instalowany przez HACS — nie
 ### Instalacja ręczna (alternatywa)
 
 1. Pobierz pliki projektu i utwórz katalog `www/x2d-enhanced/` w katalogu konfiguracji HA. Skopiuj do niego `x2d-enhanced-card.js` oraz cały folder `assets/`.
-2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.3` jako **moduł JavaScript**. Odśwież przeglądarkę.
+2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.4` jako **moduł JavaScript**. Odśwież przeglądarkę.
 3. W edycji dashboardu dodaj kartę ręczną. Wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Zamień przykładowe identyfikatory encji na własne (Narzędzia deweloperskie → Stany). Usuń opcjonalne wiersze, jeśli drukarka nie udostępnia danej funkcji.
 4. Zapisz kartę. Na początek użyj pełnej szerokości jednej sekcji dashboardu. Karta nie modyfikuje innych kart.
 
@@ -67,6 +67,7 @@ Identyfikatory sprawdzisz w **Narzędzia deweloperskie → Stany**. Nazwy i iden
 | `fan_exhaust` / `fan_hotend` | Wyciąg / chłodzenie hotendu | `sensor.*`, % lub `fan.*` |
 | `model` | Podgląd modelu (Cover Image), opcjonalny | `image.*` z atrybutem `entity_picture` |
 | `job_name` | Nazwa zadania, opcjonalna | `sensor.*` |
+| `door` | Drzwi obudowy, opcjonalne | `binary_sensor.*`, on=otwarte |
 | `light` | Oświetlenie komory, opcjonalne | `light.*` lub `switch.*` |
 | — (tylko automatyzacja) | Nazwa zadania | `sensor.*`, nazwa wydruku do dziennika |
 
@@ -110,7 +111,7 @@ Poniższe przykładowe encje tworzy dołączony pakiet. Możesz również użyć
 
 Kliknięcie lub dłuższe przytrzymanie odczytu otwiera okno encji z historią, jeżeli Recorder ją zapisuje. Ikony zasilania i lampki podświetlają się, gdy odpowiednia encja jest włączona.
 
-`language: pl`, `en` lub `auto` — język. `currency: PLN`, `EUR` itd. — waluta zgodna z jednostką pomocników. `show_costs: false` — bez panelu kosztów. Jeśli nie masz gniazdka z pomiarem energii, wybierz wersję podstawową. Podgląd modelu korzysta z encji obrazu HA i może wyświetlać ostatnią miniaturę, jeżeli integracja ją nadal udostępnia. Nie jest to transmisja z kamery.
+`language: pl`, `en` lub `auto` — język. `currency: PLN`, `EUR` itd. — waluta zgodna z jednostką pomocników. `show_costs: false` — bez panelu kosztów. Jeśli nie masz gniazdka z pomiarem energii, wybierz wersję podstawową. Odczyty temperatur i wentylatorów znajdują się bezpośrednio na ilustracji, bez dodatkowych kafelków. Ciepłe elementy są podświetlane. Ikona drzwi służy wyłącznie do podglądu stanu. Ustaw `show_job_name: true`, aby wyświetlić nazwę zadania pod stanem drukowania (w przeciwnym razie jest dostępna po najechaniu na model); `show_name: true` wyświetla nazwę drukarki. Podgląd modelu korzysta z encji obrazu HA i może wyświetlać ostatnią miniaturę, jeżeli integracja ją nadal udostępnia. Nie jest to transmisja z kamery.
 
 ## Opcjonalnie – pomiar kosztów energii
 

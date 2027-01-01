@@ -11,16 +11,19 @@ globalThis.HTMLElement=class {
 const bundle = process.argv.includes('--bundle');
 await import(bundle ? '../dist/bambu-x2d-enhanced-dashboard.js' : '../x2d-enhanced-card.js');
 const Card=registry.get('x2d-enhanced-card');
-assert(Card);
+assert(Card);assert.equal(Card.version,'0.1.4');
 const card=new Card();
-const entities={progress:'sensor.progress',remaining:'sensor.remaining',end_time:'sensor.end',status:'sensor.stage',current_cost:'sensor.cost',measurement:'input_boolean.measure',power_switch:'switch.plug',light:'light.chamber',model:'image.preview',job_name:'sensor.job',nozzle:'sensor.nozzle',bed:'sensor.bed',chamber:'sensor.chamber',fan_part:'sensor.part',fan_left:'sensor.left',fan_right:'fan.right',fan_exhaust:'sensor.exhaust'};
+const entities={progress:'sensor.progress',remaining:'sensor.remaining',end_time:'sensor.end',status:'sensor.stage',current_cost:'sensor.cost',measurement:'input_boolean.measure',power_switch:'switch.plug',light:'light.chamber',model:'image.preview',job_name:'sensor.job',nozzle:'sensor.nozzle',bed:'sensor.bed',chamber:'sensor.chamber',fan_part:'sensor.part',fan_left:'sensor.left',fan_right:'fan.right',fan_exhaust:'sensor.exhaust',door:'binary_sensor.door'};
 let calls=[];
 card.setConfig({entities,language:'auto',currency:'PLN'});
 if (bundle) assert(card.shadowRoot.innerHTML.includes('src="data:image/webp;base64,'), 'Bundle must include artwork');
-card.hass={language:'pl',states:{'sensor.progress':{state:'83'},'sensor.remaining':{state:'74',attributes:{unit_of_measurement:'min'}},'sensor.end':{state:'2027-01-01T14:26:00+01:00'},'sensor.stage':{state:'printing'},'sensor.cost':{state:'0.42'},'switch.plug':{state:'on'},'light.chamber':{state:'on'},'input_boolean.measure':{state:'on'},'image.preview':{state:'2027-01-01T14:00:00+01:00',attributes:{entity_picture:'/api/image_proxy/image.preview?token=example'}},'sensor.job':{state:'Example print'},'sensor.nozzle':{state:'255'},'sensor.bed':{state:'70'},'sensor.chamber':{state:'41'},'sensor.part':{state:'80'},'sensor.left':{state:'20'},'fan.right':{state:'on',attributes:{percentage:10}},'sensor.exhaust':{state:'0'}},callService:(...a)=>calls.push(a)};
+card.hass={language:'pl',states:{'sensor.progress':{state:'83'},'sensor.remaining':{state:'74',attributes:{unit_of_measurement:'min'}},'sensor.end':{state:'2027-01-01T14:26:00+01:00'},'sensor.stage':{state:'printing'},'sensor.cost':{state:'0.42'},'switch.plug':{state:'on'},'light.chamber':{state:'on'},'input_boolean.measure':{state:'on'},'image.preview':{state:'2027-01-01T14:00:00+01:00',attributes:{entity_picture:'/api/image_proxy/image.preview?token=example'}},'sensor.job':{state:'Example print'},'sensor.nozzle':{state:'255'},'sensor.bed':{state:'70'},'sensor.chamber':{state:'41'},'sensor.part':{state:'80'},'sensor.left':{state:'20'},'fan.right':{state:'on',attributes:{percentage:10}},'sensor.exhaust':{state:'0'},'binary_sensor.door':{state:'off'}},callService:(...a)=>calls.push(a)};
 const get=k=>card.shadowRoot.querySelector('[data-val="'+k+'"]').textContent;
 assert.equal(card._renderedLang,'pl');
 assert.equal(get('progress'),'83%');assert.equal(get('current_cost'),'0,42 zł');assert.equal(get('remaining'),'1 godz. 14 min');assert.equal(get('status'),'Drukowanie');
+assert.equal(card.shadowRoot.getElementById('door-icon').getAttribute('icon'),'mdi:door-closed');
+card.hass.states['binary_sensor.door'].state='on';card.hass=card.hass;assert.equal(card.shadowRoot.getElementById('door-icon').getAttribute('icon'),'mdi:door-open');
+assert(card.shadowRoot.querySelector('[data-info="nozzle"]').classList.values.has('warm'));
 assert.equal(get('nozzle'),'255°C');assert.equal(get('bed'),'70°C');assert.equal(get('chamber'),'41°C');
 assert.equal(get('fan_part'),'80%');assert.equal(get('fan_left'),'20%');assert.equal(get('fan_right'),'10%');assert.equal(get('fan_exhaust'),'0%');
 assert(card.shadowRoot.querySelector('[data-info="fan_part"]').classList.values.has('spinning'));
@@ -36,4 +39,4 @@ window.confirm=()=>false;card._toggle('power_switch');assert.equal(calls.length,
 card.hass.states['sensor.cost'].state='unavailable';card.hass=card.hass;assert.equal(get('current_cost'),'—');
 card.hass.states['switch.plug'].state='off';card.hass=card.hass;assert(card.shadowRoot.getElementById('screen').classList.values.has('off'));assert.equal(img.getAttribute('src'),null);
 card.setConfig({entities,show_costs:false});assert(!card.shadowRoot.innerHTML.includes('<div class="costs">'));
-console.log('PASS: entity mapping, language change, formatting, unknown value, more-info event, light action, cancellation of mains cut, screen off, optional panel, multiple fans, temperatures, same-origin model preview');
+console.log('PASS: entity mapping, language change, formatting, unknown value, more-info event, light action, cancellation of mains cut, screen off, optional panel, multiple fans, temperatures, door status, same-origin model preview');

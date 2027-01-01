@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 (preview)
+- Compact floating temperature and fan indicators with activity-dependent glow.
+- Larger model preview and streamlined lower cost panel.
+- Optional door status and optional visible task/printer names.
+- Explicit bundle version for update troubleshooting.
+
 ## 0.1.3 (preview)
 - Model preview and optional job name from Home Assistant entities.
 - Multiple fan readouts and animated fan indicators.
