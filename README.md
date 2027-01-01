@@ -10,7 +10,7 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 
 ![X2D Enhanced Dashboard with English labels, including print display, light and power controls, temperatures, fans and electricity cost panel](docs/screenshots/ha-dashboard-en.webp)
 
-*English-localized illustration based on a real screenshot of v0.1.5 running in Home Assistant during print preparation. Set `language: en` for English interface labels. The original, unedited live capture is shown in the [Polish README](README_PL.md). The cost values are zero because measurement had not started at the time of capture.*
+*English-localized illustration based on a real screenshot of v0.1.9 running in Home Assistant during an active print. Set `language: en` for English interface labels. The original, unedited live capture is shown in the [Polish README](README_PL.md). The print-energy measurement is active and the cost is updating in real time in Home Assistant.*
 
 [View the bundled original printer illustration](assets/printer.webp).
 

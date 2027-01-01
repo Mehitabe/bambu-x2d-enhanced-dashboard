@@ -10,7 +10,7 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 ![Dashboard autorki z ekranikiem postępu, przyciskami światła i zasilania, temperaturami, wentylatorami i panelem kosztów](docs/screenshots/ha-dashboard.webp)
 
-*Rzeczywisty zrzut karty X2D Enhanced Dashboard v0.1.5, zainstalowanej z HACS i przetestowanej przez autorkę w Home Assistancie podczas przygotowywania wydruku. Widoczne temperatury, wentylatory, podgląd modelu, ikony oświetlenia i zasilania oraz panel kosztów korzystają z encji HA. Wartości kosztów wynoszą zero, ponieważ pomiar nie był jeszcze aktywny w chwili wykonania zrzutu.*
+*Rzeczywisty zrzut karty X2D Enhanced Dashboard v0.1.9, zainstalowanej z HACS i przetestowanej przez autorkę w Home Assistancie podczas aktywnego wydruku. Widoczne temperatury, wentylatory, podgląd modelu, ikony oświetlenia, zasilania i drzwi oraz panel kosztów korzystają z encji HA. Pomiar energii jest w trakcie, a koszt wydruku aktualizuje się na bieżąco.*
 
 [Zobacz autorską ilustrację drukarki dołączoną do projektu](assets/printer.webp).
 
