@@ -8,7 +8,11 @@ If you enjoy X2D Enhanced Dashboard, you can support its continued development w
 
 An independent visual Lovelace card for Home Assistant, designed for the Bambu Lab X2D. It combines an original printer illustration, an LCD-inspired progress display, chamber light and optional plug controls, temperature readouts and an optional translucent print-energy panel.
 
-**Version 1.0.0 – stable.** Install through HACS as a custom Dashboard repository, or manually. Not yet listed in the default HACS catalog. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
+**Version 1.0.0 – stable.** Available in the [default HACS / Marketplace catalog](https://github.com/hacs/default/pull/17885). Search for **X2D Enhanced Dashboard** directly in Home Assistant; no custom repository is required. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
+
+<!-- ha-marketplace:exclude-start -->
+[![Open X2D Enhanced Dashboard in Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Mehitabe&repository=bambu-x2d-enhanced-dashboard&category=plugin)
+<!-- ha-marketplace:exclude-end -->
 
 ## Dashboard in Home Assistant
 
@@ -35,13 +39,20 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 - The smart plug is optional if you only want the printer-status card. Use `show_costs: false` for that setup. Add the plug's `switch.*` entity only if you want to control mains power from the card.
 - The cost blueprint/package uses additional HA helpers and two template sensors, described below. No separate custom frontend dependencies are required.
 
-## Installation through HACS (recommended)
+## Installation through HACS / Marketplace (recommended)
 
-1. Open HACS in Home Assistant and select **⋮ → Custom repositories**.
-2. Enter `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`, select **Dashboard** (Frontend / Plugin in older HACS versions), then add the repository.
-3. Open **X2D Enhanced Dashboard** in HACS and download the latest published release (e.g. `v1.0.0`). Reload the browser after the download. For an update, refresh repository information in HACS and redownload the latest release if the update is not offered automatically. If the old layout remains, check that the served JS resource contains `const VERSION = '1.0.0'` and remove any duplicate manual resource.
-4. HACS normally registers the resource automatically in storage-mode dashboards. If it is missing, add `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` as a JavaScript module under **Settings → Dashboards → Resources** (or your YAML-mode resource configuration). Do not register the manual version at the same time.
-5. Add a manual dashboard card and paste [the basic YAML](examples/card-minimal.yaml) or [the full YAML](examples/card.yaml). Replace the example entity IDs with your own.
+<!-- ha-marketplace:exclude-start -->
+1. Open HACS (called Marketplace in newer Home Assistant versions) and search for **X2D Enhanced Dashboard** in the default catalog, or [open the repository directly in your Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=Mehitabe&repository=bambu-x2d-enhanced-dashboard&category=plugin).
+2. Select the card and download the latest published release. Reload your browser after installation.
+
+If the card does not appear yet, wait for the next catalog refresh. Alternatively, use **⋮ → Custom repositories** in HACS (or **Add from link** in Marketplace) with `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard` and category **Dashboard**. If you already installed it as a custom repository, keep your existing installation and configuration; there is no need to reinstall or add the resource again.
+<!-- ha-marketplace:exclude-end -->
+
+### Configure the card
+
+1. The dashboard resource is usually registered automatically in storage-mode dashboards. If it is missing in HACS, add `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` as a JavaScript module under **Settings → Dashboards → Resources** (or your YAML-mode resource configuration). Do not register the manual version at the same time.
+2. Add a manual dashboard card and paste [the basic YAML](examples/card-minimal.yaml) or [the full YAML](examples/card.yaml). Replace the example entity IDs with your own.
+3. Future updates are available through HACS / Marketplace; reload the browser after updating. If the old layout remains, verify the resource version and remove any duplicate manual resource.
 
 The HACS distribution includes the printer illustration inside the JavaScript bundle, so no additional artwork download is needed. HACS installs the frontend card only; the optional cost package and blueprint are configured separately, or you can reuse your existing helpers and automation.
 

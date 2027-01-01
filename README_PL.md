@@ -8,7 +8,11 @@ Jeśli podoba Ci się X2D Enhanced Dashboard, możesz wesprzeć jego dalszy rozw
 
 Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bambu Lab X2D. Łączy autorską wizualizację drukarki, ekranik LCD z postępem, sterowanie lampką i opcjonalnie gniazdkiem, temperatury oraz półprzezroczysty panel kosztów energii.
 
-**Wersja 1.0.0 – stabilna.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
+**Wersja 1.0.0 – stabilna.** Dostępna w [domyślnym katalogu HACS / Marketplace](https://github.com/hacs/default/pull/17885). Wyszukaj **X2D Enhanced Dashboard** bezpośrednio w Home Assistancie — nie trzeba dodawać repozytorium niestandardowego. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
+
+<!-- ha-marketplace:exclude-start -->
+[![Otwórz X2D Enhanced Dashboard w Home Assistancie](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Mehitabe&repository=bambu-x2d-enhanced-dashboard&category=plugin)
+<!-- ha-marketplace:exclude-end -->
 
 ## Wygląd na dashboardzie Home Assistanta
 
@@ -33,13 +37,20 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 - Gniazdko nie jest wymagane, jeśli chcesz korzystać tylko z podglądu drukarki. Ustaw wtedy `show_costs: false`. Przełącznik `switch.*` gniazdka dodaj wyłącznie wtedy, gdy chcesz sterować zasilaniem z karty.
 - Do pomiaru kosztów potrzebne są dodatkowe pomocniki i dwa sensory szablonowe z dołączonego pakietu. Nie trzeba instalować dodatkowych kart frontendowych.
 
-## Instalacja przez HACS (zalecana)
+## Instalacja przez HACS / Marketplace (zalecana)
 
-1. Otwórz HACS w Home Assistancie i wybierz **⋮ → Niestandardowe repozytoria**.
-2. Wklej adres `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`. Wybierz kategorię **Dashboard** (Pulpit / Frontend w starszych wersjach HACS) i dodaj repozytorium.
-3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz najnowsze opublikowane wydanie (np. `v1.0.0`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie najnowsze wydanie. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '1.0.0'` i nie ma zduplikowanego zasobu ręcznego.
-4. HACS zwykle dodaje zasób automatycznie w dashboardach zarządzanych z interfejsu. Jeżeli nie widzisz zasobu, dodaj `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` jako moduł JavaScript w **Ustawienia → Panele → Zasoby** (lub w konfiguracji zasobów, jeżeli używasz trybu YAML). Nie rejestruj jednocześnie wersji ręcznej.
-5. Dodaj kartę ręczną do dashboardu i wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Podmień identyfikatory encji na własne.
+<!-- ha-marketplace:exclude-start -->
+1. Otwórz HACS (w nowszych wersjach Home Assistanta: Marketplace) i wyszukaj **X2D Enhanced Dashboard** w domyślnym katalogu lub [otwórz kartę bezpośrednio w swoim Home Assistancie](https://my.home-assistant.io/redirect/hacs_repository/?owner=Mehitabe&repository=bambu-x2d-enhanced-dashboard&category=plugin).
+2. Wybierz kartę i pobierz najnowsze opublikowane wydanie. Po instalacji odśwież przeglądarkę.
+
+Jeżeli karty jeszcze nie widać, poczekaj na następne odświeżenie katalogu. Alternatywnie możesz użyć opcji **⋮ → Niestandardowe repozytoria** w HACS (lub dodawania z linku w Marketplace), podając adres `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard` i kategorię **Dashboard**. Jeśli karta jest już zainstalowana jako repozytorium niestandardowe, pozostaw swoją instalację i konfigurację — nie trzeba reinstalować karty ani ponownie dodawać zasobu.
+<!-- ha-marketplace:exclude-end -->
+
+### Konfiguracja karty
+
+1. Zasób karty zwykle zostaje zarejestrowany automatycznie w dashboardach zarządzanych z interfejsu. Jeśli brakuje go w HACS, dodaj `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` jako moduł JavaScript w **Ustawienia → Panele → Zasoby** (lub w konfiguracji zasobów w trybie YAML). Nie rejestruj jednocześnie wersji ręcznej.
+2. Dodaj kartę ręczną do dashboardu i wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Podmień identyfikatory encji na własne.
+3. Kolejne aktualizacje będą dostępne przez HACS / Marketplace; po aktualizacji odśwież przeglądarkę. Jeśli nadal widzisz stary układ, zweryfikuj wersję zasobu i usuń ewentualny zduplikowany zasób ręczny.
 
 Grafika drukarki jest wbudowana w plik JavaScript instalowany przez HACS — nie trzeba kopiować osobnych obrazów. HACS instaluje samą kartę, a opcjonalny pakiet kosztów i blueprint konfigurujesz osobno. Można wykorzystać już istniejące pomocniki i automatyzację.
 
