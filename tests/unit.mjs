@@ -11,7 +11,7 @@ globalThis.HTMLElement=class {
 const bundle = process.argv.includes('--bundle');
 await import(bundle ? '../dist/bambu-x2d-enhanced-dashboard.js' : '../x2d-enhanced-card.js');
 const Card=registry.get('x2d-enhanced-card');
-assert(Card);assert.equal(Card.version,'0.1.9');
+assert(Card);assert.equal(Card.version,'0.2.0');
 const card=new Card();
 const entities={progress:'sensor.progress',remaining:'sensor.remaining',end_time:'sensor.end',status:'sensor.stage',current_cost:'sensor.cost',measurement:'input_boolean.measure',power_switch:'switch.plug',light:'light.chamber',model:'image.preview',job_name:'sensor.job',nozzle:'sensor.nozzle',bed:'sensor.bed',chamber:'sensor.chamber',fan_part:'sensor.part',fan_left:'sensor.left',fan_right:'fan.right',fan_exhaust:'sensor.exhaust',door:'binary_sensor.door'};
 let calls=[];
@@ -49,4 +49,40 @@ card.hass.states['sensor.cost'].state='unavailable';card.hass=card.hass;assert.e
 card.hass.states['switch.plug'].state='off';card.hass=card.hass;assert(card.shadowRoot.getElementById('screen').classList.values.has('off'));assert.equal(img.getAttribute('src'),null);
 card.setConfig({entities,show_costs:false});assert(!card.shadowRoot.innerHTML.includes('<div class="costs">'));
 card.setConfig({entities,image:'/local/custom-printer.webp'});assert(!card.shadowRoot.innerHTML.includes('<div class="chamber-shade"'), 'Custom artwork is not tinted');
+// Currency is independent of UI language, and never performs FX conversion.
+const monetaryEntities={price:'input_number.price',current_cost:'sensor.cost',last_cost:'input_number.last_cost',measurement:'input_boolean.measure'};
+function currencyCase({config={},home,locale='en-US',priceUnit,costUnit,lastUnit,price='1.06',cost='0.42',last='10.24'}={}){
+ const c=new Card();
+ c.setConfig({entities:monetaryEntities,...config});
+ const st=(state,unit)=>({state,attributes:unit?{unit_of_measurement:unit}:{}});
+ c.hass={language:locale,locale:{language:locale},config:{currency:home},states:{
+  'input_number.price':st(price,priceUnit),'sensor.cost':st(cost,costUnit),'input_number.last_cost':st(last,lastUnit),'input_boolean.measure':{state:'on'}
+ }};
+ const get=k=>c.shadowRoot.querySelector('[data-val="'+k+'"]').textContent;
+ return {current:get('current_cost'),last:get('last_cost'),price:get('price'),status:c.shadowRoot.getElementById('cost-status').textContent};
+}
+assert.equal(currencyCase({home:'EUR'}).current,'0.42 EUR');
+assert.equal(currencyCase({home:'USD',priceUnit:'EUR/kWh',costUnit:'EUR'}).price,'1.06 EUR/kWh');
+assert.equal(currencyCase({home:'USD',costUnit:'GBP'}).current,'0.42 GBP');
+assert.equal(currencyCase({home:'USD',priceUnit:'zł/kWh',locale:'pl-PL'}).price,'1,06 zł/kWh');
+assert.equal(currencyCase({home:'CAD',priceUnit:'$/kWh'}).current,'0.42 CAD');
+assert.equal(currencyCase({priceUnit:'$/kWh'}).current,'0.42 $');
+assert.equal(currencyCase({config:{currency:'USD'},home:'EUR'}).current,'0.42 USD');
+assert.equal(currencyCase({config:{currency:'€'},home:'USD'}).current,'0.42 €');
+assert.equal(currencyCase({config:{currency:'USD',currency_display:'symbol'},home:'EUR'}).current,'0.42 $');
+assert.equal(currencyCase({config:{currency:'PLN',language:'pl'}}).current,'0,42 zł');
+assert.equal(currencyCase({config:{currency:'PLN',language:'en'}}).current,'0.42 PLN');
+assert.equal(currencyCase({config:{currency:'jpy'},cost:'128.6'}).current,'129 JPY');
+assert.equal(currencyCase({home:'KWD',cost:'0.425',price:'0.015'}).current,'0.425 KWD');
+assert.equal(currencyCase({home:'USD',price:'0.153'}).price,'0.153 USD/kWh');
+assert.equal(currencyCase({home:'VND',price:'2500.5',cost:'132056'}).current,'132056 VND');
+assert.equal(currencyCase({home:'CHF',locale:'de-DE'}).current,'0,42 CHF');
+assert.equal(currencyCase().current,'0.42');
+const mismatch=currencyCase({config:{currency:'USD'},priceUnit:'EUR/kWh',costUnit:'USD'});
+assert.equal(mismatch.price,'—');assert.equal(mismatch.current,'—');assert.equal(mismatch.status,'Check currency units');
+assert.equal(currencyCase({home:'EUR',priceUnit:'ct/kWh'}).current,'—');
+assert.equal(currencyCase({home:'EUR',priceUnit:'EUR/kWh',costUnit:'USD'}).current,'—');
+assert.equal(currencyCase({home:'GBP',priceUnit:'GBP'}).current,'0.42 GBP');
+assert.equal(currencyCase({home:'JPY',priceUnit:'¥/kWh'}).current,'0 JPY');
+console.log('PASS: automatic and manual currency, regional formats, symbols, ISO precision, ambiguous and incompatible units, no assumed currency');
 console.log('PASS: entity mapping, language change, formatting, unknown value, more-info event, light action, cancellation of mains cut, screen off, optional panel, multiple fans, temperatures, door status, same-origin model preview');

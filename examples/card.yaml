@@ -1,7 +1,8 @@
 type: custom:x2d-enhanced-card
 name: X2D
 language: auto
-currency: PLN
+currency: auto  # Or explicitly: PLN, EUR, USD, GBP, JPY, etc.
+# currency_display: symbol  # Optional localized currency symbol.
 show_costs: true
 # show_job_name: true
 # show_name: true

@@ -4,7 +4,7 @@
 
 Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bambu Lab X2D. Łączy autorską wizualizację drukarki, ekranik LCD z postępem, sterowanie lampką i opcjonalnie gniazdkiem, temperatury oraz półprzezroczysty panel kosztów energii.
 
-**Wersja 0.1.9 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
+**Wersja 0.2.0 – testowa.** Instalacja z HACS jako repozytorium niestandardowe typu Dashboard lub ręcznie. Projekt nie jest jeszcze w domyślnym katalogu HACS. Karta korzysta z encji już dostępnych w Home Assistancie; nie zastępuje integracji drukarki. Projekt nie jest powiązany z producentem.
 
 ## Wygląd na dashboardzie Home Assistanta
 
@@ -33,7 +33,7 @@ Niezależna karta Lovelace dla Home Assistanta, zaprojektowana dla drukarki Bamb
 
 1. Otwórz HACS w Home Assistancie i wybierz **⋮ → Niestandardowe repozytoria**.
 2. Wklej adres `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`. Wybierz kategorię **Dashboard** (Pulpit / Frontend w starszych wersjach HACS) i dodaj repozytorium.
-3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz najnowsze opublikowane wydanie (np. `v0.1.9`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie najnowsze wydanie. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '0.1.9'` i nie ma zduplikowanego zasobu ręcznego.
+3. Otwórz **X2D Enhanced Dashboard** w HACS i pobierz najnowsze opublikowane wydanie (np. `v0.2.0`). Po pobraniu odśwież przeglądarkę. Przy aktualizacji odśwież informacje o repozytorium w HACS i, jeśli aktualizacja nie pojawi się automatycznie, pobierz ponownie najnowsze wydanie. Gdy nadal widzisz stary układ, sprawdź, czy plik JS serwowany przez HA zawiera `const VERSION = '0.2.0'` i nie ma zduplikowanego zasobu ręcznego.
 4. HACS zwykle dodaje zasób automatycznie w dashboardach zarządzanych z interfejsu. Jeżeli nie widzisz zasobu, dodaj `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` jako moduł JavaScript w **Ustawienia → Panele → Zasoby** (lub w konfiguracji zasobów, jeżeli używasz trybu YAML). Nie rejestruj jednocześnie wersji ręcznej.
 5. Dodaj kartę ręczną do dashboardu i wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Podmień identyfikatory encji na własne.
 
@@ -42,7 +42,7 @@ Grafika drukarki jest wbudowana w plik JavaScript instalowany przez HACS — nie
 ### Instalacja ręczna (alternatywa)
 
 1. Pobierz pliki projektu i utwórz katalog `www/x2d-enhanced/` w katalogu konfiguracji HA. Skopiuj do niego `x2d-enhanced-card.js` oraz cały folder `assets/`.
-2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.9` jako **moduł JavaScript**. Odśwież przeglądarkę.
+2. **Ustawienia → Panele → Zasoby** (może być wymagany tryb zaawansowany). Dodaj adres `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.2.0` jako **moduł JavaScript**. Odśwież przeglądarkę.
 3. W edycji dashboardu dodaj kartę ręczną. Wklej [wersję podstawową](examples/card-minimal.yaml) albo [pełną konfigurację](examples/card.yaml). Zamień przykładowe identyfikatory encji na własne (Narzędzia deweloperskie → Stany). Usuń opcjonalne wiersze, jeśli drukarka nie udostępnia danej funkcji.
 4. Zapisz kartę. Na początek użyj pełnej szerokości jednej sekcji dashboardu. Karta nie modyfikuje innych kart.
 
@@ -111,13 +111,26 @@ Poniższe przykładowe encje tworzy dołączony pakiet. Możesz również użyć
 
 Kliknięcie lub dłuższe przytrzymanie odczytu otwiera okno encji z historią, jeżeli Recorder ją zapisuje. Ikony zasilania i lampki podświetlają się, gdy odpowiednia encja jest włączona.
 
-`language: pl`, `en` lub `auto` — język. `currency: PLN`, `EUR` itd. — waluta zgodna z jednostką pomocników. `show_costs: false` — bez panelu kosztów. Jeśli nie masz gniazdka z pomiarem energii, wybierz wersję podstawową. Odczyty temperatur i wentylatorów znajdują się bezpośrednio na ilustracji, bez dodatkowych kafelków. Ciepłe elementy są podświetlane. Ikona drzwi służy wyłącznie do podglądu stanu. Ustaw `show_job_name: true`, aby wyświetlić nazwę zadania pod stanem drukowania (w przeciwnym razie jest dostępna po najechaniu na model); `show_name: true` wyświetla nazwę drukarki. Podgląd modelu korzysta z encji obrazu HA i może wyświetlać ostatnią miniaturę, jeżeli integracja ją nadal udostępnia. Nie jest to transmisja z kamery.
+`language: pl`, `en` lub `auto` — język. `show_costs: false` — bez panelu kosztów. Jeśli nie masz gniazdka z pomiarem energii, wybierz wersję podstawową. Odczyty temperatur i wentylatorów znajdują się bezpośrednio na ilustracji, bez dodatkowych kafelków. Ciepłe elementy są podświetlane. Ikona drzwi służy wyłącznie do podglądu stanu. Ustaw `show_job_name: true`, aby wyświetlić nazwę zadania pod stanem drukowania (w przeciwnym razie jest dostępna po najechaniu na model); `show_name: true` wyświetla nazwę drukarki. Podgląd modelu korzysta z encji obrazu HA i może wyświetlać ostatnią miniaturę, jeżeli integracja ją nadal udostępnia. Nie jest to transmisja z kamery.
+
+### Waluty i lokalne ceny energii
+
+Domyślne `currency: auto` (lub pominięcie tej opcji) korzysta z jednostki pomocnika ceny energii, np. `EUR/kWh` lub `zł/kWh`, a następnie z jednostek encji kosztów albo waluty ustawionej w **Ustawienia → System → Informacje o domu → Region** w HA. Jeśli nie da się ustalić waluty, karta nie dopisuje arbitralnie żadnej. Możesz również wymusić walutę w YAML karty:
+
+```yaml
+currency: EUR
+# currency_display: symbol  # Opcjonalnie: € zamiast EUR
+```
+
+Obsługiwane są m.in. `PLN`, `USD`, `GBP`, `CAD`, `AUD`, `CHF`, `JPY`, `INR`, `BRL`, `VND` i `KWD`. Kody walut pozwalają odróżnić np. dolary amerykańskie, kanadyjskie i australijskie. PLN nadal będzie wyświetlane jako zł w polskiej wersji. Kwoty mają dokładność właściwą walucie, a cena za kWh zachowuje co najmniej dwa i do trzech miejsc po przecinku (więcej dla walut o większej dokładności). Przy automatycznym języku format liczb kosztów uwzględnia język HA. Długie kwoty są automatycznie zmniejszane, aby mieściły się na karcie.
+
+**Karta nie przelicza kursów walut.** Wpisz faktyczną cenę za kWh w lokalnej walucie, np. 0,25 USD/kWh, a nie 25 centów/kWh. Jednostki ceny i kosztów muszą być zgodne. Przy sprzecznych jednostkach karta ostrzega i ukrywa niezgodne wartości, zamiast zmieniać ich oznaczenia. Gdy w już skonfigurowanym HA zmieniasz walutę, zmień także stawkę, jednostki i zapisany koszt ostatniego wydruku; historia nie zostanie przeliczona. Dotychczasowe ustawienia `currency: PLN` działają bez zmian.
 
 ## Opcjonalnie – pomiar kosztów energii
 
 Jeżeli masz już własne pomocniki i sensory (np. z poprzedniego dashboardu), użyj ich, zamiast tworzyć duplikaty. Podłącz drukarkę do opisanego wyżej gniazdka pomiarowego. Koszt obliczamy według wzoru **(aktualny licznik kWh − licznik kWh na początku wydruku) × cena za kWh**. Jeżeli licznik obejmuje inne urządzenia, ich zużycie również zostanie doliczone.
 
-1. Skopiuj [pakiet pomocników i sensorów](packages/x2d_costs.yaml) do folderu `packages/` konfiguracji HA. Podmień **wszystkie** wystąpienia `sensor.example_total_energy` na swój licznik. Ustaw odpowiednią walutę w jednostkach. Jeśli pakiety nie są jeszcze włączone, dodaj (lub uzupełnij istniejącą sekcję `homeassistant:`):
+1. Skopiuj [pakiet pomocników i sensorów](packages/x2d_costs.yaml) do folderu `packages/` konfiguracji HA. Podmień **wszystkie** wystąpienia `sensor.example_total_energy` na swój licznik. Pakiet jest domyślnie neutralny walutowo, a karta korzysta z ustawień Home Assistanta. Jeśli chcesz mieć jednostki w oknach encji i historii, odkomentuj trzy przykładowe jednostki walutowe i zamień EUR na swój kod ISO (z /kWh w pomocniku ceny). Przykładowe pomocniki mają szerszy zakres i dokładność 0,001, odpowiednie także dla większych nominałów. Jeśli pakiety nie są jeszcze włączone, dodaj (lub uzupełnij istniejącą sekcję `homeassistant:`):
    ```yaml
    homeassistant:
      packages: !include_dir_named packages

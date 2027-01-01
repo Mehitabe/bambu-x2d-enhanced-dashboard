@@ -1,7 +1,10 @@
 # Optional Home Assistant package for one printer.
 # Enable packages in configuration.yaml if not already enabled.
 # IMPORTANT: replace sensor.example_total_energy with your cumulative kWh sensor.
-# Change the currency and initial price for your household.
+# Enter your actual energy tariff in the helper. Currency is detected from Home Assistant.
+# Optional: specify the same ISO currency for the last-cost helper and cost sensor,
+# and e.g. EUR/kWh for the price helper. For a cost sensor with an ISO unit,
+# you can also add device_class: monetary. Do not mix currency units.
 input_boolean:
   x2d_pomiar:
     name: X2D Measurement active
@@ -23,16 +26,16 @@ input_number:
   x2d_last_cost:
     name: X2D Last print cost
     min: 0
-    max: 100000
-    step: 0.01
-    unit_of_measurement: PLN
+    max: 1000000000
+    step: 0.001
+    # unit_of_measurement: EUR
     mode: box
   x2d_energy_price:
     name: X2D Energy price
     min: 0
-    max: 100
-    step: 0.01
-    unit_of_measurement: PLN/kWh
+    max: 1000000
+    step: 0.001
+    # unit_of_measurement: EUR/kWh
     mode: box
 template:
   - sensor:
@@ -56,8 +59,8 @@ template:
           {% else %} 0 {% endif %}
       - name: X2D Current print cost
         unique_id: x2d_enhanced_current_print_cost
-        unit_of_measurement: PLN
-        device_class: monetary
+        # unit_of_measurement: EUR
+        # device_class: monetary
         availability: >
           {{ is_state('input_boolean.x2d_pomiar', 'off') or
              (is_state('input_boolean.x2d_pomiar', 'on')
@@ -66,5 +69,5 @@ template:
         state: >
           {% if is_state('input_boolean.x2d_pomiar', 'on') %}
             {{ (states('sensor.x2d_current_print_energy') | float(0)
-                * states('input_number.x2d_energy_price') | float(0)) | round(2) }}
+                * states('input_number.x2d_energy_price') | float(0)) | round(3) }}
           {% else %} 0 {% endif %}

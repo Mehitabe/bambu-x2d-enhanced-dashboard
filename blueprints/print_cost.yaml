@@ -40,6 +40,7 @@ blueprint:
             - domain: input_number
     rate:
       name: Price per kWh helper
+      description: Enter the tariff in your local currency per kWh, not cents or another fractional unit.
       selector:
         entity:
           filter:
@@ -62,6 +63,7 @@ variables:
   job_id: !input job_name
   baseline_id: !input baseline
   rate_id: !input rate
+  last_cost_id: !input last_cost
   measuring_id: !input measuring
 triggers:
   - trigger: state
@@ -143,13 +145,16 @@ actions:
                     target:
                       entity_id: !input last_cost
                     data:
-                      value: "{{ cost | round(2) }}"
+                      value: "{{ cost | round(3) }}"
                   - action: logbook.log
                     data:
                       name: X2D print energy
                       message: >
                         {{ states(job_id) }} — {{ used | round(3) }} kWh —
-                        {{ cost | round(2) }} ({{ state_attr(rate_id, 'unit_of_measurement') or 'currency/kWh' }})
+                        {{ cost | round(3) }}
+                        {%- set rate_unit = state_attr(rate_id, 'unit_of_measurement') or '' -%}
+                        {%- set currency_unit = rate_unit.split('/')[0] | trim if '/' in rate_unit else (state_attr(last_cost_id, 'unit_of_measurement') or '') %}
+                        {{ ' ' ~ currency_unit if currency_unit else '' }}
                       entity_id: !input stage
             default:
               - action: logbook.log

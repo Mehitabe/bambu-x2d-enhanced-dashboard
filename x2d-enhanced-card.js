@@ -1,17 +1,85 @@
 /* X2D Enhanced Dashboard — independent Home Assistant visualization.
  * SPDX-License-Identifier: MIT
  */
-const VERSION = '0.1.9';
-const ART = new URL('./assets/printer.webp?v=0.1.9', import.meta.url).href;
+const VERSION = '0.2.0';
+const ART = new URL('./assets/printer.webp?v=0.2.0', import.meta.url).href;
 const STRINGS = {
-  en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D',model:'Model preview',job:'Print job',fan_part:'Part fan',fan_left:'Left fan',fan_right:'Right fan',fan_exhaust:'Exhaust fan',fan_hotend:'Hotend fan',door:'Enclosure door'},
-  pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D',model:'Podgląd modelu',job:'Zadanie',fan_part:'Nawiew',fan_left:'Lewy went.',fan_right:'Prawy went.',fan_exhaust:'Wyciąg',fan_hotend:'Hotend',door:'Drzwi obudowy'}
+  en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',currencyMismatch:'Check currency units',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D',model:'Model preview',job:'Print job',fan_part:'Part fan',fan_left:'Left fan',fan_right:'Right fan',fan_exhaust:'Exhaust fan',fan_hotend:'Hotend fan',door:'Enclosure door'},
+  pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',currencyMismatch:'Sprawdź waluty encji',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D',model:'Podgląd modelu',job:'Zadanie',fan_part:'Nawiew',fan_left:'Lewy went.',fan_right:'Prawy went.',fan_exhaust:'Wyciąg',fan_hotend:'Hotend',door:'Drzwi obudowy'}
 };
 const STATUS_PL={idle:'Bezczynna',printing:'Drukowanie',running:'Drukowanie',prepare:'Przygotowanie',finish:'Zakończono',finished:'Zakończono',failed:'Błąd',pause:'Pauza',paused_user:'Pauza',offline:'Offline',heatbed_preheating:'Nagrzewanie stołu',heating_hotend:'Nagrzewanie dyszy',heating_chamber:'Nagrzewanie komory',waiting_for_heatbed_temperature:'Nagrzewanie stołu',auto_bed_leveling:'Poziomowanie stołu',changing_filament:'Zmiana filamentu',filament_loading:'Ładowanie filamentu',filament_unloading:'Wyładowanie filamentu',homing_toolhead:'Bazowanie głowicy',calibrating_extrusion:'Kalibracja ekstruzji',cleaning_nozzle_tip:'Czyszczenie dyszy',print_calibration_lines:'Linie kalibracyjne',cooling_chamber:'Chłodzenie komory'};
 const invalid = v => v == null || ['unknown','unavailable','none',''].includes(String(v).toLowerCase());
 const numeric = s => invalid(s?.state) || !Number.isFinite(Number(s.state)) ? null : Number(s.state);
 const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nfmt=(v, d, lang)=>v==null?'—':v.toLocaleString(lang==='pl'?'pl-PL':'en-US',{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+// Currency labels are metadata only: no exchange-rate conversion is performed.
+const CURRENCY_ALIASES={'zł':'PLN','€':'EUR','£':'GBP','₹':'INR','₩':'KRW','₽':'RUB','₺':'TRY','₴':'UAH','₱':'PHP','₪':'ILS','₫':'VND','฿':'THB','₦':'NGN','₡':'CRC','₲':'PYG','R$':'BRL','US$':'USD','CA$':'CAD','C$':'CAD','A$':'AUD','AU$':'AUD','NZ$':'NZD','HK$':'HKD','S$':'SGD','NT$':'TWD','MX$':'MXN'};
+const DOLLAR_CODES=new Set(['USD','CAD','AUD','NZD','HKD','SGD','TWD','MXN','ARS','CLP','COP','BMD','BND','BSD','BBD','BZD','FJD','GYD','JMD','KYD','LRD','NAD','SBD','SRD','TTD','XCD','ZWL']);
+const CURRENCY_CODES=typeof Intl.supportedValuesOf==='function'?new Set(Intl.supportedValuesOf('currency')):null;
+function currencyUnit(raw, rate=false) {
+  if(typeof raw!=='string'||!raw.trim())return null;
+  let unit=raw.trim();
+  if(rate){
+    const match=unit.match(/^(.*?)\s*(?:\/|\bper\s+)\s*kwh$/i);
+    if(match)unit=match[1].trim();
+  }
+  if(Object.prototype.hasOwnProperty.call(CURRENCY_ALIASES,unit))return {code:CURRENCY_ALIASES[unit],label:unit};
+  if(unit==='$'||unit==='¥')return {code:null,label:unit};
+  const code=unit.toUpperCase();
+  if(/^[A-Z]{3}$/.test(code)&&(!CURRENCY_CODES||CURRENCY_CODES.has(code)))return {code,label:code};
+  return null;
+}
+function matchesCurrency(a,b) {
+  if(!a||!b)return true;
+  if(a.code&&b.code)return a.code===b.code;
+  const ambiguous=a.code?b:a, other=a.code?a:b;
+  if(!other.code)return ambiguous.label===other.label;
+  return ambiguous.label==='$'?DOLLAR_CODES.has(other.code):ambiguous.label==='¥'?['CNY','JPY'].includes(other.code):ambiguous.label===other.label;
+}
+function currencySettings(config,hass,getState,lang) {
+  const keys=['price','current_cost','last_cost'];
+  const rawUnits=Object.fromEntries(keys.map(k=>[k,getState(k)?.attributes?.unit_of_measurement]));
+  const units=Object.fromEntries(keys.map(k=>[k,currencyUnit(rawUnits[k],k==='price')]));
+  const home=currencyUnit(hass?.config?.currency);
+  const manual=typeof config.currency==='string'?config.currency.trim():'';
+  const explicit=manual&&manual.toLowerCase()!=='auto';
+  let chosen=explicit?currencyUnit(manual)||{code:null,label:manual}:units.price||units.current_cost||units.last_cost||home;
+  // Resolve an ambiguous dollar/yen symbol using a matching known code. Do not guess USD.
+  if(chosen&&!chosen.code){
+    const known=[units.price,units.current_cost,units.last_cost,home].find(v=>v?.code&&matchesCurrency(chosen,v));
+    if(known)chosen={...known,label:chosen.label};
+  }
+  const code=chosen?.code;
+  const locale=config.language==='pl'?'pl-PL':config.language==='en'?'en-US':hass?.locale?.language||hass?.language||(lang==='pl'?'pl-PL':'en-US');
+  let digits=2,label=chosen?.label||'';
+  if(code){
+    try{
+      const money=new Intl.NumberFormat(locale,{style:'currency',currency:code});
+      digits=money.resolvedOptions().maximumFractionDigits;
+      if(config.currency_display==='symbol')label=money.formatToParts(0).find(p=>p.type==='currency')?.value||code;
+      else if(explicit&&manual!==code&&currencyUnit(manual)?.label!==code)label=manual;
+      else label=code==='PLN'&&lang==='pl'?'zł':code;
+    }catch{label=code;}
+  }
+  // An explicitly different currency on an entity must not be relabelled as the selected one.
+  const conflicts=new Set(keys.filter(k=>{
+    if(units[k])return !matchesCurrency(chosen,units[k]);
+    const raw=rawUnits[k];
+    if(typeof raw!=='string'||!raw.trim())return false;
+    if(explicit&&(k==='price'?raw.trim().replace(/\s*\/\s*kwh$/i,'').trim():raw.trim())===manual)return false;
+    return true;
+  }));
+  if(conflicts.has('price'))conflicts.add('current_cost');
+  function format(v,key){
+    if(v===null||conflicts.has(key))return '—';
+    const rate=key==='price', min=rate?Math.max(2,digits):digits, max=rate?Math.max(3,digits):digits;
+    let number;
+    try{number=new Intl.NumberFormat(locale,{minimumFractionDigits:min,maximumFractionDigits:max,useGrouping:false}).format(v);}
+    catch{number=nfmt(v,min,lang);}
+    return number+(label?' '+label:'')+(rate?'/kWh':'');
+  }
+  return {format,conflicts};
+}
 const FAN_KEYS=['fan','fan_part','fan_left','fan_right','fan_exhaust','fan_hotend'];
 function fanValue(s) {
   if(invalid(s?.state)) return null;
@@ -58,7 +126,7 @@ class X2DEnhancedCard extends HTMLElement {
   constructor(){super(); this.attachShadow({mode:'open'}); this._ready=false; this._pressed=null; this._skipClick=false;}
   setConfig(config) {
     if(!config || !config.entities || typeof config.entities !== 'object') throw new Error('Set entities in the card YAML (see dashboard examples).');
-    this.config={language:'auto',currency:'PLN',show_costs:true,...config};
+    this.config={language:'auto',currency:'auto',show_costs:true,...config};
     this._ready=false; this._render(); this._update();
   }
   get hass(){return this._hass;}
@@ -152,7 +220,7 @@ class X2DEnhancedCard extends HTMLElement {
       .costs{border:1px solid #b0bec54a;border-radius:2.4cqw;padding:1.15cqw;background:rgba(15,18,21,.66);backdrop-filter:blur(4px);box-shadow:0 5px 16px #0005;color:#e8f1f5}
       .cost-status{text-align:center;font-size:2.25cqw;line-height:1.1;margin:0 0 .75cqw;color:#b1bdc5;display:flex;align-items:center;justify-content:center;gap:.75cqw}
       .cost-status::before{content:'';width:1.2cqw;height:1.2cqw;border-radius:50%;background:#87949a}
-      .cost-status.active{color:#68dfb3}.cost-status.active::before{background:#68dfb3;box-shadow:0 0 8px #68dfb3}
+      .cost-status.currency-warning{color:#ffc15a}.cost-status.currency-warning::before{background:#ffc15a}.cost-status.active{color:#68dfb3}.cost-status.active::before{background:#68dfb3;box-shadow:0 0 8px #68dfb3}
       .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75cqw}
       .tile{display:flex;align-items:center;gap:1cqw;min-width:0;padding:.75cqw 1cqw;background:#c8cbd018;border:1px solid #ffffff0f;border-radius:1.35cqw}
       .tile span{flex:1;text-align:center}
@@ -212,7 +280,7 @@ class X2DEnhancedCard extends HTMLElement {
     const set=(key,v)=>{for(const n of this.shadowRoot.querySelectorAll('[data-val="'+key+'"]'))n.textContent=v;};
     const temp=(k)=>{const s=this._state(k),v=numeric(s);return v===null?'—':nfmt(v,0,lang)+(s.attributes?.unit_of_measurement==='°F'?'°F':'°C');};
     const val=(k,d,u)=>{const v=numeric(this._state(k));return v===null?'—':nfmt(v,d,lang)+' '+u;};
-    const currency=this.config.currency==='PLN'?(lang==='pl'?'zł':'PLN'):String(this.config.currency||'PLN');
+    const money=currencySettings(this.config,this._hass,k=>this._state(k),lang);
     const p=numeric(this._state('progress')); const pct=p===null?null:Math.min(100,Math.max(0,p));
     set('progress',pct===null?'—':nfmt(pct,0,lang)+'%'); this.shadowRoot.getElementById('bar').style.width=(pct??0)+'%';
     set('remaining',duration(this._state('remaining'),lang));set('end_time',endTime(this._state('end_time'),lang));
@@ -248,10 +316,19 @@ class X2DEnhancedCard extends HTMLElement {
 
     const status=this._state('status');set('status',labelStatus(status,lang,t.unknown));
     const stage=this.shadowRoot.querySelector('.stage button');if(stage){stage.classList.toggle('live',['printing','running'].includes(status?.state));stage.title=stage.textContent;}
-    for(const [k,d,u] of [['power',0,this._state('power')?.attributes?.unit_of_measurement||'W'],['current_cost',2,currency],['current_energy',3,'kWh'],['last_cost',2,currency],['last_energy',3,'kWh'],['price',2,currency+'/kWh']])set(k,val(k,d,u));
+    for(const [k,d,u] of [['power',0,this._state('power')?.attributes?.unit_of_measurement||'W'],['current_energy',3,'kWh'],['last_energy',3,'kWh']])set(k,val(k,d,u));
+    for(const k of ['current_cost','last_cost','price']){
+      const value=money.format(numeric(this._state(k)),k);
+      for(const n of this.shadowRoot.querySelectorAll('[data-val="'+k+'"]')){
+        n.textContent=value;
+        // Keep long international currency codes and larger denominations in the compact panel.
+        n.style.fontSize=k==='price'||value.length<=11?'':Math.max(1.85,3.15*11/value.length)+'cqw';
+        n.title=money.conflicts.has(k)?t.currencyMismatch:value;
+      }
+    }
     for(const k of ['light','power_switch']){const el=this.shadowRoot.querySelector('[data-toggle="'+k+'"]');if(el){const s=this._state(k);el.classList.toggle('on',s?.state==='on');el.disabled=invalid(s?.state)||!['on','off'].includes(s?.state);el.setAttribute('aria-pressed',String(s?.state==='on'));}}
     this.shadowRoot.getElementById('screen').classList.toggle('off',!!this._id('power_switch')&&this._state('power_switch')?.state==='off');
-    const costStatus=this.shadowRoot.getElementById('cost-status');if(costStatus){const s=this._state('measurement');const active=s?.state==='on';costStatus.textContent=active?t.active:s?.state==='off'?t.waiting:this._id('measurement')?t.unknown:t.price;costStatus.classList.toggle('active',active);}
+    const costStatus=this.shadowRoot.getElementById('cost-status');if(costStatus){const s=this._state('measurement');const active=s?.state==='on';costStatus.textContent=money.conflicts.size?t.currencyMismatch:active?t.active:s?.state==='off'?t.waiting:this._id('measurement')?t.unknown:t.price;costStatus.classList.toggle('active',active&&!money.conflicts.size);costStatus.classList.toggle('currency-warning',money.conflicts.size>0);}
   }
 }
 if(!customElements.get('x2d-enhanced-card')){customElements.define('x2d-enhanced-card',X2DEnhancedCard);console.info('X2D Enhanced Dashboard '+VERSION);}

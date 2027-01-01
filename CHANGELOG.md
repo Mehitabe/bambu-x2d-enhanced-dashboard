@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (preview)
+- Automatic currency selection from tariff/cost entity units or Home Assistant settings, with a manual ISO-currency override and optional symbols.
+- Currency-specific monetary precision, localized number formatting, and a warning for incompatible units.
+- Currency-neutral optional cost package and wider price/cost helper ranges, with thousandth-unit precision.
+
 ## 0.1.9 (preview)
 - Increase the enclosure-door icon size by 15%, keeping its original position.
 

@@ -4,7 +4,7 @@
 
 An independent visual Lovelace card for Home Assistant, designed for the Bambu Lab X2D. It combines an original printer illustration, an LCD-inspired progress display, chamber light and optional plug controls, temperature readouts and an optional translucent print-energy panel.
 
-**Version 0.1.9 – preview.** Install through HACS as a custom Dashboard repository, or manually. Not yet listed in the default HACS catalog. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
+**Version 0.2.0 – preview.** Install through HACS as a custom Dashboard repository, or manually. Not yet listed in the default HACS catalog. This is not a printer integration: it consumes entities exposed by your existing Home Assistant integration and energy meter. It is not affiliated with Bambu Lab.
 
 ## Dashboard in Home Assistant
 
@@ -21,7 +21,7 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 - Chamber light toggle and optional physical power switch (confirmation before switching off).
 - Optional power, energy and electricity cost per job, with stored previous job totals.
 - Click or hold sensor readouts to open Home Assistant's more-info/history dialog; change the price by clicking its row.
-- Polish and English labels; configurable currency; no additional account or external network requests from the card; the optional model image is loaded from Home Assistant.
+- Polish and English labels; automatic or manually selected currency; no additional account or external network requests from the card; the optional model image is loaded from Home Assistant.
 - Optional energy tracking blueprint and template sensors. No button-card or card-mod required.
 
 ## Requirements
@@ -35,7 +35,7 @@ An independent visual Lovelace card for Home Assistant, designed for the Bambu L
 
 1. Open HACS in Home Assistant and select **⋮ → Custom repositories**.
 2. Enter `https://github.com/Mehitabe/bambu-x2d-enhanced-dashboard`, select **Dashboard** (Frontend / Plugin in older HACS versions), then add the repository.
-3. Open **X2D Enhanced Dashboard** in HACS and download the latest published release (e.g. `v0.1.9`). Reload the browser after the download. For an update, refresh repository information in HACS and redownload the latest release if the update is not offered automatically. If the old layout remains, check that the served JS resource contains `const VERSION = '0.1.9'` and remove any duplicate manual resource.
+3. Open **X2D Enhanced Dashboard** in HACS and download the latest published release (e.g. `v0.2.0`). Reload the browser after the download. For an update, refresh repository information in HACS and redownload the latest release if the update is not offered automatically. If the old layout remains, check that the served JS resource contains `const VERSION = '0.2.0'` and remove any duplicate manual resource.
 4. HACS normally registers the resource automatically in storage-mode dashboards. If it is missing, add `/hacsfiles/bambu-x2d-enhanced-dashboard/bambu-x2d-enhanced-dashboard.js` as a JavaScript module under **Settings → Dashboards → Resources** (or your YAML-mode resource configuration). Do not register the manual version at the same time.
 5. Add a manual dashboard card and paste [the basic YAML](examples/card-minimal.yaml) or [the full YAML](examples/card.yaml). Replace the example entity IDs with your own.
 
@@ -44,7 +44,7 @@ The HACS distribution includes the printer illustration inside the JavaScript bu
 ### Manual installation (alternative)
 
 1. Download the project files. Under Home Assistant's configuration directory, create `www/x2d-enhanced/`. Copy `x2d-enhanced-card.js` and the complete `assets/` directory into it (keep the relative path).
-2. In HA, go to **Settings → Dashboards → Resources** (advanced mode may be necessary). Add a resource with URL `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.1.9`, type **JavaScript module**. Refresh the browser.
+2. In HA, go to **Settings → Dashboards → Resources** (advanced mode may be necessary). Add a resource with URL `/local/x2d-enhanced/x2d-enhanced-card.js?v=0.2.0`, type **JavaScript module**. Refresh the browser.
 3. Edit your dashboard, add a manual card and paste [examples/card-minimal.yaml](examples/card-minimal.yaml) for basic monitoring, or [examples/card.yaml](examples/card.yaml) for the full energy panel. Replace every `sensor.example_...`, `light.example_...`, and `switch.example_...` with your own entity IDs from Developer Tools → States. Delete optional lines for absent capabilities.
 4. Save the card. Start with a card occupying one full dashboard section width. For mobile, a narrow section may make labels smaller. The card does not change your existing printer dashboard.
 
@@ -113,19 +113,32 @@ These examples are created by the included package. You can reuse equivalent exi
 
 Click or hold a sensor readout to see its HA more-info dialog; the available history depends on Recorder. The power and light icons illuminate when the corresponding entity is on.
 
-Set `language: pl`, `en` or `auto`. Set `currency: PLN`, `EUR`, etc.; the price/helper units must match the currency selected. Set `show_costs: false` to remove the cost panel. The compact layout places temperature values and fan icons directly over the printer illustration. Temperature glows indicate warm components; the door icon is read-only. Set `show_job_name: true` to display the job name beneath the stage (the model tooltip otherwise shows the name), or `show_name: true` to display the printer name. The optional model preview uses the mapped Home Assistant image entity, which may retain the last print image. It is not a live camera stream; it requires the integration to provide a cover image. Custom art can be specified with `image: /local/your-printer.webp`; overlay coordinates are tuned for the bundled illustration.
+Set `language: pl`, `en` or `auto`. Set `show_costs: false` to remove the cost panel. The compact layout places temperature values and fan icons directly over the printer illustration. Temperature glows indicate warm components; the door icon is read-only. Set `show_job_name: true` to display the job name beneath the stage (the model tooltip otherwise shows the name), or `show_name: true` to display the printer name. The optional model preview uses the mapped Home Assistant image entity, which may retain the last print image. It is not a live camera stream; it requires the integration to provide a cover image. Custom art can be specified with `image: /local/your-printer.webp`; overlay coordinates are tuned for the bundled illustration.
+
+### Currency and local tariffs
+
+The card defaults to `currency: auto` (or omit the setting). It uses the currency in the price-per-kWh helper (e.g. `EUR/kWh` or `zł/kWh`), then the cost entity units, then your Home Assistant currency in **Settings → System → Home information → Region**. No currency is assumed if none is available. To override it, add one of the following options at the top level of the card YAML:
+
+```yaml
+currency: EUR
+# currency_display: symbol  # Optional: display € rather than EUR
+```
+
+Other examples include `USD`, `GBP`, `CAD`, `AUD`, `CHF`, `JPY`, `INR`, `BRL`, `VND`, and `KWD`. Standard currency codes avoid ambiguity between different dollars. Polish PLN remains `zł` in Polish mode. Currency amounts use the currency's normal number of decimal places; the per-kWh rate retains at least two and up to three (or the currency's higher precision). Automatic language mode also follows Home Assistant's language for monetary number formatting. Long cost values are reduced in font size to fit the panel.
+
+**The card does not convert currencies.** Enter the real local tariff in currency units per kWh, not cents/pence per kWh (e.g. 0.25 USD/kWh, not 25 cents/kWh). Keep the price and both cost entities in the same currency. An incompatible unit shows a currency warning and hides conflicting amounts rather than relabelling them. If changing the actual currency of an existing installation, also update the tariff, units and stored last-print cost; historical values are not converted. Existing `currency: PLN` configurations continue to work.
 
 ### Optional: electricity cost tracking
 
 Connect the printer to the dedicated metering smart plug described in Requirements. The calculation is **(current cumulative kWh − starting cumulative kWh) × price per kWh**. Any other loads sharing the meter are included in the cost. The package is for a **single printer**. If you already have helpers and template sensors, reuse them and skip the package.
 
-1. Copy [packages/x2d_costs.yaml](packages/x2d_costs.yaml) into your HA `packages/` directory. Replace **every** occurrence of `sensor.example_total_energy` with the actual kWh meter. Use the same currency in the helper and sensor units. If packages are not enabled, add (or merge with your existing `homeassistant:` section):
+1. Copy [packages/x2d_costs.yaml](packages/x2d_costs.yaml) into your HA `packages/` directory. Replace **every** occurrence of `sensor.example_total_energy` with the actual kWh meter. The package is currency-neutral by default and the card uses Home Assistant’s currency. If you want units in helper dialogs/history, uncomment the three currency-unit examples and replace EUR with your local ISO currency (including /kWh for the tariff). Keep all units consistent. The expanded numeric helper ranges accommodate larger local denominations, with 0.001 precision in the example package. If packages are not enabled, add (or merge with your existing `homeassistant:` section):
    ```yaml
    homeassistant:
      packages: !include_dir_named packages
    ```
    Check configuration, then restart HA. Verify the actual entity IDs; adjust the templates and card if HA generated different IDs.
-2. In Helpers, set the price per kWh to your real tariff. Leave `input_boolean.x2d_pomiar` off until the next complete print. Do not initialize the baseline to zero while measuring an active print.
+2. In Helpers, set the price per kWh to your real tariff in the selected currency. Leave `input_boolean.x2d_pomiar` off until the next complete print. Do not initialize the baseline to zero while measuring an active print.
 3. Copy [blueprints/print_cost.yaml](blueprints/print_cost.yaml) to `config/blueprints/automation/x2d/print_cost.yaml`. Reload automations or restart HA. Create an automation from **X2D Enhanced - electricity cost per print** and select the stage entity, cumulative energy sensor, job-name sensor, and five relevant helpers. Run only one cost automation per printer.
 4. Use the full card YAML and verify the cost entities. The energy and cost sensors reset after a completed measurement; the last-print helpers retain the result. History is collected by Home Assistant Recorder only from the moment you create the entities.
 
