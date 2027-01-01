@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.9 (preview)
+- Increase the enclosure-door icon size by 15%, keeping its original position.
+
 ## 0.1.8 (preview)
 - Increase the light and power controls, fan icons and temperature readouts by approximately 15%.
 - Fit the remaining time and estimated finish labels on the printer display without truncating the minutes; wrap longer text if necessary.
