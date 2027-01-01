@@ -1,8 +1,8 @@
 /* X2D Enhanced Dashboard — independent Home Assistant visualization.
  * SPDX-License-Identifier: MIT
  */
-const VERSION = '0.1.4';
-const ART = new URL('./assets/printer.webp?v=0.1.4', import.meta.url).href;
+const VERSION = '0.1.5';
+const ART = new URL('./assets/printer.webp?v=0.1.5', import.meta.url).href;
 const STRINGS = {
   en: {remaining:'Remaining',end:'Finish', power:'Power draw',cost:'Current cost',energy:'Print energy',last:'Last print',lastEnergy:'Last energy',price:'Energy price',active:'Measuring print',waiting:'Waiting for print',unknown:'Unavailable',bed:'Bed',nozzle:'Nozzle',chamber:'Chamber',light:'Chamber light',switch:'Printer power',confirm:'Turn off power to the printer? This may interrupt an active print.',printer:'3D printer',fan:'Fan',status:'Status',edit:'Edit energy price',nozzle2:'Second nozzle',untitled:'X2D',model:'Model preview',job:'Print job',fan_part:'Part fan',fan_left:'Left fan',fan_right:'Right fan',fan_exhaust:'Exhaust fan',fan_hotend:'Hotend fan',door:'Enclosure door'},
   pl: {remaining:'Pozostało',end:'Koniec',power:'Aktualna moc',cost:'Bieżący koszt',energy:'Energia wydruku',last:'Ostatni wydruk',lastEnergy:'Ostatnie zużycie',price:'Cena energii',active:'Pomiar w trakcie',waiting:'Oczekiwanie na wydruk',unknown:'Niedostępne',bed:'Stół',nozzle:'Dysza',chamber:'Komora',light:'Oświetlenie komory',switch:'Zasilanie drukarki',confirm:'Wyłączyć zasilanie drukarki? Może to przerwać trwający wydruk.',printer:'Drukarka 3D',fan:'Wentylator',status:'Status',edit:'Edytuj cenę energii',nozzle2:'Druga dysza',untitled:'X2D',model:'Podgląd modelu',job:'Zadanie',fan_part:'Nawiew',fan_left:'Lewy went.',fan_right:'Prawy went.',fan_exhaust:'Wyciąg',fan_hotend:'Hotend',door:'Drzwi obudowy'}
@@ -107,7 +107,7 @@ class X2DEnhancedCard extends HTMLElement {
       .control{position:absolute;z-index:5;width:8.4cqw;height:8.4cqw;border-radius:50%;display:grid;place-items:center;color:#8f9b9f;padding:0;background:transparent}
       .control ha-icon{--mdc-icon-size:4.7cqw;display:block;filter:drop-shadow(0 1px 2px #0009)}
       .control.on{background:radial-gradient(ellipse,#ffb12d47 0%,#ffb12d17 38%,transparent 73%);color:#ffc149}.control.on ha-icon{filter:drop-shadow(0 0 4px #ffb13a99)}
-      .light{left:47.4%;top:3.4%}.power{left:85%;top:3.4%}
+      .light{left:54.5%;top:3.4%}.power{left:85%;top:3.4%}
       .meters{position:absolute;inset:0;pointer-events:none;z-index:3}
       .meter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45cqw;min-width:0;padding:1.6cqw 1cqw;border:0;border-radius:50%;background:transparent;color:#f5f8fa;pointer-events:auto;text-align:center;text-shadow:0 1px 3px #000c;box-shadow:none}
       .meter small{display:none}

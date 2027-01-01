@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.5 (preview)
+- Move the chamber-light button slightly right to clear the printer illustration.
+
 ## 0.1.4 (preview)
 - Compact floating temperature and fan indicators with activity-dependent glow.
 - Larger model preview and streamlined lower cost panel.

@@ -11,7 +11,7 @@ globalThis.HTMLElement=class {
 const bundle = process.argv.includes('--bundle');
 await import(bundle ? '../dist/bambu-x2d-enhanced-dashboard.js' : '../x2d-enhanced-card.js');
 const Card=registry.get('x2d-enhanced-card');
-assert(Card);assert.equal(Card.version,'0.1.4');
+assert(Card);assert.equal(Card.version,'0.1.5');
 const card=new Card();
 const entities={progress:'sensor.progress',remaining:'sensor.remaining',end_time:'sensor.end',status:'sensor.stage',current_cost:'sensor.cost',measurement:'input_boolean.measure',power_switch:'switch.plug',light:'light.chamber',model:'image.preview',job_name:'sensor.job',nozzle:'sensor.nozzle',bed:'sensor.bed',chamber:'sensor.chamber',fan_part:'sensor.part',fan_left:'sensor.left',fan_right:'fan.right',fan_exhaust:'sensor.exhaust',door:'binary_sensor.door'};
 let calls=[];
